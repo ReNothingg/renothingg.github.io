@@ -45,6 +45,18 @@
   line-height: 1.25;
 }
 
+.about-quote a {
+  color: inherit;
+}
+
+.about-quote p + p {
+  margin-top: var(--space-md);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+
 .about-stack {
   margin-top: var(--space-xxl);
   padding-top: var(--space-xl);
