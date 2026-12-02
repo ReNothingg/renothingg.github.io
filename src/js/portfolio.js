@@ -35,31 +35,84 @@
       ],
     },
     {
-      id: 'in-the-mine',
       title: 'In the Mine',
       category: 'Симулятор добычи и автоматизации · Unity · Android',
       fit: 'contain',
+      cover: 'public/client-cases/in-the-mine/tablet-10-inch/01-mine.webp',
+      showFullSize: true,
+      groups: [
+        { index: 0, label: "Телефоны" },
+        { index: 8, label: "Планшеты 7″" },
+        { index: 16, label: "Планшеты 10″" },
+        { index: 24, label: "Раскладушки" },
+      ],
       media: [
-        'public/client-cases/in-the-mine-tablet-forest.webp',
-        'public/client-cases/in-the-mine-forest.webp',
-        'public/client-cases/in-the-mine-mine.webp',
-        'public/client-cases/in-the-mine-workbench.webp',
-        'public/client-cases/in-the-mine-factory.webp',
-        'public/client-cases/in-the-mine-warehouse.webp',
-        'public/client-cases/in-the-mine-garden.webp',
-        'public/client-cases/in-the-mine-achievements.webp',
-        'public/client-cases/in-the-mine-tablet-factory.webp',
+        "public/client-cases/in-the-mine/phone/01-mine.webp",
+        "public/client-cases/in-the-mine/phone/02-forest.webp",
+        "public/client-cases/in-the-mine/phone/03-factory.webp",
+        "public/client-cases/in-the-mine/phone/04-workbench.webp",
+        "public/client-cases/in-the-mine/phone/05-blueprint.webp",
+        "public/client-cases/in-the-mine/phone/06-furnace.webp",
+        "public/client-cases/in-the-mine/phone/07-warehouse.webp",
+        "public/client-cases/in-the-mine/phone/08-achievements.webp",
+        "public/client-cases/in-the-mine/tablet-7-inch/01-mine.webp",
+        "public/client-cases/in-the-mine/tablet-7-inch/02-forest.webp",
+        "public/client-cases/in-the-mine/tablet-7-inch/03-factory.webp",
+        "public/client-cases/in-the-mine/tablet-7-inch/04-garden.webp",
+        "public/client-cases/in-the-mine/tablet-7-inch/05-blueprint.webp",
+        "public/client-cases/in-the-mine/tablet-7-inch/06-furnace.webp",
+        "public/client-cases/in-the-mine/tablet-7-inch/07-generator.webp",
+        "public/client-cases/in-the-mine/tablet-7-inch/08-achievements.webp",
+        "public/client-cases/in-the-mine/tablet-10-inch/01-mine.webp",
+        "public/client-cases/in-the-mine/tablet-10-inch/02-forest.webp",
+        "public/client-cases/in-the-mine/tablet-10-inch/03-factory.webp",
+        "public/client-cases/in-the-mine/tablet-10-inch/04-garden.webp",
+        "public/client-cases/in-the-mine/tablet-10-inch/05-blueprint.webp",
+        "public/client-cases/in-the-mine/tablet-10-inch/06-furnace.webp",
+        "public/client-cases/in-the-mine/tablet-10-inch/07-generator.webp",
+        "public/client-cases/in-the-mine/tablet-10-inch/08-achievements.webp",
+        "public/client-cases/in-the-mine/foldables/01-inner-square-mine.webp",
+        "public/client-cases/in-the-mine/foldables/02-inner-wide-blueprint.webp",
+        "public/client-cases/in-the-mine/foldables/03-outer-forest.webp",
+        "public/client-cases/in-the-mine/foldables/04-inner-wide-factory.webp",
+        "public/client-cases/in-the-mine/foldables/05-inner-square-garden.webp",
+        "public/client-cases/in-the-mine/foldables/06-inner-square-furnace.webp",
+        "public/client-cases/in-the-mine/foldables/07-inner-square-generator.webp",
+        "public/client-cases/in-the-mine/foldables/08-inner-square-achievements.webp",
       ],
       captions: [
-        'Лес на планшете',
-        'Лесозаготовка',
-        'Добыча в шахте',
-        'Рецепт на верстаке',
-        'Производственные линии',
-        'Склад материалов',
-        'Сад и урожай',
-        'Журнал достижений',
-        'Фабрика на планшете',
+        "Добыча руды",
+        "Работа в лесу",
+        "Производственная линия",
+        "Крафт на верстаке",
+        "Проектирование в 3D",
+        "Переплавка руды",
+        "Склад ресурсов",
+        "Журнал достижений",
+        "Добыча руды",
+        "Работа в лесу",
+        "Производственная линия",
+        "Выращивание сада",
+        "Проектирование в 3D",
+        "Переплавка руды",
+        "Панель генератора",
+        "Журнал достижений",
+        "Добыча руды",
+        "Работа в лесу",
+        "Производственная линия",
+        "Выращивание сада",
+        "Проектирование в 3D",
+        "Переплавка руды",
+        "Панель генератора",
+        "Журнал достижений",
+        "Шахта на квадратном экране",
+        "Чертёж на широком внутреннем экране",
+        "Лес на внешнем экране",
+        "Фабрика на широком внутреннем экране",
+        "Выращивание сада",
+        "Переплавка руды",
+        "Панель генератора",
+        "Журнал достижений",
       ],
     },
     {
@@ -525,6 +578,7 @@
             <button class="project-viewer-close" type="button" aria-label="Закрыть проект" autofocus>×</button>
           </div>
         </header>
+        <div class="project-viewer-groups" role="group" aria-label="Устройства" hidden></div>
         <div class="project-viewer-gallery" role="region" aria-label="Галерея проекта" aria-roledescription="карусель">
           <div class="project-viewer-stage"></div>
           <div class="project-viewer-navigation">
@@ -542,6 +596,7 @@
 
     const stage = dialog.querySelector('.project-viewer-stage');
     const gallery = dialog.querySelector('.project-viewer-gallery');
+    const groupList = dialog.querySelector('.project-viewer-groups');
     const counter = dialog.querySelector('.project-viewer-counter');
     const range = dialog.querySelector('.project-viewer-range');
     const footer = dialog.querySelector('.project-viewer-footer');
@@ -558,6 +613,7 @@
     let wheelDistance = 0;
     let lastWheelEvent = 0;
     let slides = [];
+    let groupButtons = [];
     let rangeFrame = 0;
 
     const render = () => {
@@ -607,6 +663,11 @@
       arrows[0].disabled = activeIndex === 0;
       arrows[1].disabled = activeIndex === total - 1;
       if (currentItem.showFullSize) fullSize.href = currentItem.media[activeIndex];
+      groupButtons.forEach((button, index) => {
+        const start = currentItem.groups[index].index;
+        const end = currentItem.groups[index + 1]?.index ?? total;
+        button.setAttribute('aria-pressed', String(activeIndex >= start && activeIndex < end));
+      });
     };
 
     const select = (index) => {
@@ -707,6 +768,15 @@
       if (item.href) website.href = item.href;
       website.textContent = item.linkLabel || 'Перейти к проекту ↗';
       fullSize.hidden = !item.showFullSize;
+      groupButtons = (item.groups ?? []).map(({ index, label }) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', () => select(index));
+        return button;
+      });
+      groupList.replaceChildren(...groupButtons);
+      groupList.hidden = groupButtons.length === 0;
       range.max = item.media.length;
       range.hidden = item.media.length < 2;
       slides = item.media.map((source, index) => {
@@ -805,12 +875,6 @@
       count.textContent = `${total} ${word}`;
     }
 
-    document.querySelectorAll('[data-portfolio-gallery]').forEach((trigger) => {
-      const item = portfolioItems.find((entry) => entry.id === trigger.dataset.portfolioGallery);
-      if (!item) return;
-      trigger.addEventListener('click', () => openProject(item, trigger));
-      trigger.hidden = false;
-    });
     const cards = portfolioItems.slice(0, 6).map((item) => createPortfolioCard(item, openProject));
     grid.replaceChildren(...cards);
 

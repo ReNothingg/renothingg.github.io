@@ -89,6 +89,41 @@
   outline-color: var(--on-dark);
 }
 
+.project-viewer-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px clamp(14px, 3vw, 28px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.project-viewer-groups[hidden] {
+  display: none;
+}
+
+.project-viewer-groups button {
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--on-dark-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.project-viewer-groups button:hover,
+.project-viewer-groups button[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: var(--surface-dark-elevated);
+  color: var(--on-dark);
+}
+
+.project-viewer-groups:not([hidden]) + .project-viewer-gallery .project-viewer-stage {
+  height: clamp(245px, 58dvh, 725px);
+}
+
 .project-viewer-gallery {
   padding: 0 0 24px;
   overflow: hidden;
