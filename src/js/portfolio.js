@@ -14,6 +14,24 @@
 
   const portfolioItems = [
     {
+      title: 'ClipFlow',
+      category: 'Telegram-бот для нарезки видео · 100 $ · 8d',
+      media: [
+        'public/client-cases/clipflow-bot.webp',
+        'public/client-cases/clipflow-group.webp',
+        'public/client-cases/clipflow-accounts.webp',
+        'public/client-cases/clipflow-youtube-channel.webp',
+        'public/client-cases/clipflow-youtube-shorts.webp',
+      ],
+      captions: [
+        'Главный экран бота',
+        'Предпросмотр клипа в группе',
+        'Аккаунты и площадки группы',
+        'Канал YouTube',
+        'Серия опубликованных Shorts',
+      ],
+    },
+    {
       title: 'MasterPay',
       category: 'Платёжная веб-платформа · 400 $ · 4 дня',
       media: [
