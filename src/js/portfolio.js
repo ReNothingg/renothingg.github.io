@@ -588,7 +588,6 @@
       <div class="project-viewer-window">
         <header class="project-viewer-header">
           <div>
-            <p class="project-viewer-category"></p>
             <h2 id="project-viewer-title"></h2>
           </div>
           <div class="project-viewer-header-actions">
@@ -781,7 +780,6 @@
       lastWheelEvent = 0;
       wheelDistance = 0;
       dialog.querySelector('#project-viewer-title').textContent = item.title;
-      dialog.querySelector('.project-viewer-category').textContent = item.category || 'Проект';
       footer.hidden = !item.href;
       if (item.href) website.href = item.href;
       website.textContent = item.linkLabel || 'Перейти к проекту ↗';
@@ -845,10 +843,7 @@
     const title = document.createElement('span');
     title.className = 'client-case-title';
     title.textContent = item.title;
-    const category = document.createElement('span');
-    category.className = 'client-case-category';
-    category.textContent = item.category || '';
-    captionText.append(title, category);
+    captionText.append(title);
     const hint = document.createElement('span');
     hint.className = 'client-case-open';
     hint.setAttribute('aria-hidden', 'true');
