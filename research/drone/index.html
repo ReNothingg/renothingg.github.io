@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#181715" />
+        <link rel="icon" href="public/favicon.png" type="image/png" sizes="256x256">
+
     <title>Автономный перехватчик БПЛА</title>
     <style>
       body {
@@ -28,6 +30,17 @@
         background:
           radial-gradient(ellipse at center, #181715 18%, transparent 76%),
           radial-gradient(#ffffff20 1px, transparent 1px) center / 22px 22px;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 78% 0 0;
+        z-index: -1;
+        background: linear-gradient(transparent, #181715);
+        pointer-events: none;
+      }
+      #gallery {
+        padding-top: clamp(24px, 3vw, 48px);
       }
       h1 {
         margin: 0 0 0.36em;
@@ -331,10 +344,10 @@
         gap: 16px;
       }
       .gallery button {
-        padding: 5%;
-        border: 1px solid #393733;
+        padding: 3%;
+        border: 2px solid #fff;
         border-radius: 14px;
-        background: #1f1e1b;
+        background: #fff;
         cursor: zoom-in;
       }
       .gallery img {
@@ -342,15 +355,9 @@
         width: 100%;
         aspect-ratio: 1.28;
         object-fit: contain;
-        filter: invert(1);
-        mix-blend-mode: screen;
-        opacity: 0.85;
       }
       .gallery button:hover {
         border-color: #5db8a6;
-      }
-      .gallery button:hover img {
-        opacity: 1;
       }
       .results {
         border: 1px solid #393733;
@@ -390,18 +397,6 @@
       .featured th {
         background: #20342f;
         color: #89decf;
-      }
-      .metrics p {
-        max-width: 70ch;
-        line-height: 1.55;
-        color: #bbb8ae;
-        margin: 0 0 24px;
-      }
-      .metrics small {
-        display: block;
-        margin-top: 16px;
-        color: #aaa79f;
-        line-height: 1.5;
       }
       .viewer {
         display: flex;
@@ -546,27 +541,22 @@
         <a class="down" href="#gallery" aria-label="К галерее">↓</a>
       </div>
       <div class="content">
-        <section id="gallery">
-          <h2>Чертежи</h2>
+        <section id="gallery" aria-label="Чертежи">
           <div class="gallery"></div>
         </section>
         <section class="metrics">
           <h2>Бенчмарки моделей</h2>
-          <p>
-            «Ястраб» показал лучший средний результат на трёх тестовых наборах —
-            0,914 mAP@0,5. Обработка одного кадра заняла 13 мс.
-          </p>
           <div
             class="results"
             role="region"
             aria-label="Сравнение моделей распознавания"
             tabindex="0"
           >
-            <table aria-describedby="method">
+            <table aria-label="Качество распознавания mAP@0,5 и время на кадр">
               <thead>
                 <tr>
                   <th scope="col">Модель</th>
-                  <th scope="col">Среднее</th>
+                  <th scope="col">Среднее mAP@0,5</th>
                   <th scope="col">На кадр</th>
                   <th scope="col">DUT Anti-UAV</th>
                   <th scope="col">Halmstad</th>
@@ -576,52 +566,47 @@
               <tbody>
                 <tr class="featured">
                   <th scope="row">Ястраб</th>
-                  <td>0,914</td>
+                  <td>91,4%</td>
                   <td>13 мс</td>
-                  <td>0,928</td>
-                  <td>0,856</td>
-                  <td>0,959</td>
+                  <td>92,8%</td>
+                  <td>85,6%</td>
+                  <td>95,9%</td>
                 </tr>
                 <tr>
                   <th scope="row">Сокал</th>
-                  <td>0,899</td>
+                  <td>89,9%</td>
                   <td>8 мс</td>
-                  <td>0,888</td>
-                  <td>0,839</td>
-                  <td>0,971</td>
+                  <td>88,8%</td>
+                  <td>83,9%</td>
+                  <td>97,1%</td>
                 </tr>
                 <tr>
                   <th scope="row">Арол</th>
-                  <td>0,899</td>
+                  <td>89,9%</td>
                   <td>17 мс</td>
-                  <td>0,930</td>
-                  <td>0,807</td>
-                  <td>0,959</td>
+                  <td>93,0%</td>
+                  <td>80,7%</td>
+                  <td>95,9%</td>
                 </tr>
                 <tr>
                   <th scope="row">Беркут</th>
-                  <td>0,893</td>
+                  <td>89,3%</td>
                   <td>25 мс</td>
-                  <td>0,944</td>
-                  <td>0,783</td>
-                  <td>0,952</td>
+                  <td>94,4%</td>
+                  <td>78,3%</td>
+                  <td>95,2%</td>
                 </tr>
                 <tr>
                   <th scope="row">Бусел</th>
-                  <td>0,577</td>
+                  <td>57,7%</td>
                   <td>8 мс</td>
-                  <td>0,899</td>
-                  <td>0,011</td>
-                  <td>0,822</td>
+                  <td>89,9%</td>
+                  <td>1,1%</td>
+                  <td>82,2%</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <small id="method"
-            >mAP@0,5 оценивает качество обнаружения дронов в кадре по шкале от 0
-            до 1. Доля успешных перехватов здесь не измерялась. Время на кадр
-            зависит от оборудования. Источник — таблица 2.2 исследования.</small
-          >
         </section>
       </div>
     </main>
