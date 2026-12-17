@@ -1,225 +1,676 @@
 <!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#181715">
-  <title>Автономный перехватчик БПЛА</title>
-  <style>
-    body {
-      margin: 0;
-      background: #181715;
-      color: #faf9f5;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    main {
-      display: grid;
-      place-items: center;
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      min-height: max(540px, 100svh);
-      text-align: center;
-      background: radial-gradient(ellipse at center, #181715 18%, transparent 76%),
-                  radial-gradient(#ffffff20 1px, transparent 1px) center / 22px 22px;
-    }
-    h1 {
-      margin: 0 0 .36em;
-      font-size: min(5.25vw, 8.6vh);
-      letter-spacing: -.065em;
-      line-height: 1;
-      font-weight: 600;
-    }
-    a {
-      display: inline-flex;
-      align-items: center;
-      gap: .8em;
-      text-decoration: none;
-      font-weight: 600;
-      border-radius: 12px;
-    }
-    .studio {
-      background: #5db8a6;
-      color: #181715;
-      padding: .9em 1.65em;
-      font-size: clamp(20px, 2vw, 30px);
-      letter-spacing: -.035em;
-    }
-    .studio:hover { background: #7cc9b9; }
-    .telegram {
-      position: absolute;
-      bottom: max(24px, env(safe-area-inset-bottom));
-      min-height: 44px;
-      padding: 0 20px;
-      color: inherit;
-      border: 1px solid #4a4741;
-      background: #252320;
-      font-size: 15px;
-    }
-    .telegram:hover { background: #2f2c28; }
-    :focus-visible { outline: 2px solid #7cc9b9; outline-offset: 4px; }
-    button { padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
-    .drawings {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      mix-blend-mode: screen;
-      pointer-events: none;
-    }
-    .drawings button {
-      position: absolute;
-      pointer-events: auto;
-      cursor: zoom-in;
-      overflow: hidden;
-      background: black;
-      opacity: .55;
-      mix-blend-mode: screen;
-      mask-image: radial-gradient(ellipse 70% 70%, black 47%, transparent 85%);
-    }
-    .drawings img {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: var(--size);
-      filter: invert(1) sepia(1) saturate(2) hue-rotate(115deg) brightness(.77);
-      transform: translate(var(--x, 0%), var(--y, 0%));
-    }
-    .drawings button:is(:hover, :focus-visible) { opacity: .98; scale: 1.025; }
-    @media (prefers-reduced-motion: no-preference) {
-      .drawings button { transition: scale .4s, opacity .4s; }
-    }
-    /* Each window frames a different detail of its original sheet. */
-    .side { left: -6%; top: -4%; width: 41%; height: 38%; --size: 151%; }
-    .graph { left: 39%; top: -8%; width: 26%; height: 32%; --size: 200%; --x: -50%; }
-    .parts { right: -7%; top: -7%; width: 34%; height: 65%; --size: 177%; }
-    .stand { left: -8%; bottom: -12%; width: 35%; height: 72%; --size: 198%; }
-    .blocks { left: 21%; bottom: -12%; width: 24%; height: 36%; --size: 165%; }
-    .circuit { right: -4%; bottom: -12%; width: 42%; height: 48%; --size: 190%; }
-    @media (max-aspect-ratio: 1/1) {
-      h1 { font-size: min(8.5vw, 5.3vh); }
-      .side { width: 68%; height: 27%; left: -12%; top: -1%; }
-      .graph { width: 48%; height: 18%; left: 1%; top: 21%; }
-      .parts { width: 55%; height: 39%; right: -12%; top: 2%; }
-      .stand { width: 58%; height: 42%; left: -17%; bottom: -4%; }
-      .blocks { width: 38%; height: 17%; left: 72%; bottom: -4%; --size: 240%; }
-      .circuit { width: 65%; height: 25%; right: -15%; bottom: 13%; }
-    }
-    .guides {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      color: #70cfbc;
-      fill: none;
-      stroke: currentColor;
-    }
-    .guides path { vector-effect: non-scaling-stroke; }
-    .guides g { opacity: .67; }
-    .guides g path { stroke-dasharray: 4 4; stroke-width: 1; }
-    .guides .node {
-      stroke-width: 7;
-      stroke-dasharray: none;
-      stroke-linecap: round;
-    }
-    .guides .frame { stroke-width: 1.5; }
-    .portrait { display: none; }
-    @media (max-aspect-ratio: 1/1) {
-      .portrait { display: block; }
-      .wide { display: none; }
-      .side { height: 21%; }
-      .parts { height: 35%; }
-      .stand { height: 39%; }
-      .circuit { height: 22%; }
-    }
-    .drawings button:is(:hover, :focus-visible) { filter: brightness(1.2); }
-    .guides g.active { opacity: 1; }
-    .guides g.active path:first-child { stroke-dasharray: none; stroke-width: 1.5; }
-    .guides g.active .node { stroke-width: 10; }
-    dialog { padding: 0; border: 0; background: transparent; max-width: 96vw; }
-    dialog::backdrop { background: #10100ff5; }
-    dialog img { display: block; max-width: 96vw; max-height: 80dvh; }
-    dialog button {
-      display: block;
-      margin: 0 0 10px auto;
-      background: #252320;
-      border-radius: 50%;
-      width: 44px;
-      height: 44px;
-      font-size: 24px;
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <div>
-      <h1>Автономный <br>перехватчик БПЛА</h1>
-      <a class="studio" href="https://huggingface.co/ReNothingg/drone-studio">
-        Hugging Face
-        <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 19 19 5M6 5h13v13"/>
-        </svg>
-      </a>
-    </div>
-    <a class="telegram" href="https://t.me/daich">Telegram · @daich</a>
-    <div class="drawings">
-      <button class="side"><img src="sheets/2.png" alt="Проекции"></button>
-      <button class="graph"><img src="sheets/6.png" alt="Графики"></button>
-      <button class="parts"><img src="sheets/3.png" alt="Детали"></button>
-      <button class="stand"><img src="sheets/1.png" alt="Стойка"></button>
-      <button class="blocks"><img src="sheets/5.png" alt="Блок-схема"></button>
-      <button class="circuit"><img src="sheets/4.png" alt="Схемы"></button>
-      <svg class="guides wide" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-        <path class="frame" d="M218 350v-30h22 M760 320h22v30 M218 650v30h22 M760 680h22v-30"/>
-        <g><path d="M154 206H218V320"/><path class="node" d="M154 206h0"/></g>
-        <g><path d="M500 152V320"/><path class="node" d="M500 152h0"/></g>
-        <g><path d="M850 243H782V320"/><path class="node" d="M850 243h0"/></g>
-        <g><path d="M135 564H185V680H218"/><path class="node" d="M135 564h0"/></g>
-        <g><path d="M333 829V721H391V680"/><path class="node" d="M333 829h0"/></g>
-        <g><path d="M827 792H782V680"/><path class="node" d="M827 792h0"/></g>
-      </svg>
-      <svg class="guides portrait" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-        <path class="frame" d="M65 405v-18h37 M898 387h37v18 M65 595v18h37 M898 613h37v-18"/>
-        <g><path d="M330 115H510V387"/><path class="node" d="M330 115h0"/></g>
-        <g><path d="M220 301V360H65V387"/><path class="node" d="M220 301h0"/></g>
-        <g><path d="M755 240V354H935V387"/><path class="node" d="M755 240h0"/></g>
-        <g><path d="M195 745V651H65V613"/><path class="node" d="M195 745h0"/></g>
-        <g><path d="M844 907V864H435V613"/><path class="node" d="M844 907h0"/></g>
-        <g><path d="M780 770V650H935V613"/><path class="node" d="M780 770h0"/></g>
-      </svg>
-    </div>
-  </main>
-  <dialog aria-label="Чертёж">
-    <button aria-label="Закрыть">×</button>
-    <img alt="">
-  </dialog>
-  <script>
-    const dialog = document.querySelector('dialog');
-    const original = dialog.querySelector('img');
-    const sheets = [...document.querySelectorAll('.drawings img')];
-    let index = 0;
-    function show(i) {
-      index = (i + sheets.length) % sheets.length;
-      original.src = sheets[index].src;
-      original.alt = sheets[index].alt;
-      if (!dialog.open) dialog.showModal();
-    }
-    sheets.forEach((image, i) => {
-      const button = image.parentElement;
-      button.onclick = () => show(i);
-      const lines = [...document.querySelectorAll('.guides')].map(svg => svg.querySelectorAll('g')[i]);
-      function highlight(active) {
-        lines.forEach(line => line.classList.toggle('active', active));
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#181715" />
+    <title>Автономный перехватчик БПЛА</title>
+    <style>
+      body {
+        margin: 0;
+        background: #181715;
+        color: #faf9f5;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
       }
-      button.onpointerenter = button.onfocus = () => highlight(true);
-      button.onpointerleave = button.onblur = () => highlight(false);
-    });
-    dialog.onclick = () => dialog.close();
-    dialog.onkeydown = event => {
-      if (event.key === 'ArrowLeft') show(index - 1);
-      if (event.key === 'ArrowRight') show(index + 1);
-    };
-  </script>
-</body>
+      .hero {
+        display: grid;
+        place-items: center;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-height: max(540px, 100svh);
+        text-align: center;
+        background:
+          radial-gradient(ellipse at center, #181715 18%, transparent 76%),
+          radial-gradient(#ffffff20 1px, transparent 1px) center / 22px 22px;
+      }
+      h1 {
+        margin: 0 0 0.36em;
+        font-size: min(5.25vw, 8.6vh);
+        letter-spacing: -0.065em;
+        line-height: 1;
+        font-weight: 600;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8em;
+        text-decoration: none;
+        font-weight: 600;
+        border-radius: 12px;
+      }
+      .studio {
+        background: #5db8a6;
+        color: #181715;
+        padding: 0.9em 1.65em;
+        font-size: clamp(20px, 2vw, 30px);
+        letter-spacing: -0.035em;
+      }
+      .studio:hover {
+        background: #7cc9b9;
+      }
+      .telegram {
+        position: absolute;
+        bottom: max(24px, env(safe-area-inset-bottom));
+        min-height: 44px;
+        padding: 0 20px;
+        color: inherit;
+        border: 1px solid #4a4741;
+        background: #252320;
+        font-size: 15px;
+      }
+      .telegram:hover {
+        background: #2f2c28;
+      }
+      :focus-visible {
+        outline: 2px solid #7cc9b9;
+        outline-offset: 4px;
+      }
+      button {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+      .drawings {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+      .drawings button {
+        position: absolute;
+        pointer-events: auto;
+        cursor: zoom-in;
+        overflow: hidden;
+        background: black;
+        opacity: 0.55;
+        mix-blend-mode: screen;
+        mask-image: radial-gradient(
+          ellipse 70% 70%,
+          black 47%,
+          transparent 85%
+        );
+      }
+      .drawings img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: var(--size);
+        filter: invert(1) sepia(1) saturate(2) hue-rotate(115deg)
+          brightness(0.77);
+        transform: translate(var(--x, 0%), var(--y, 0%));
+      }
+      .drawings button:is(:hover, :focus-visible) {
+        opacity: 0.98;
+        scale: 1.025;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .drawings button {
+          transition:
+            scale 0.4s,
+            opacity 0.4s;
+        }
+      }
+      /* Each window frames a different detail of its original sheet. */
+      .side {
+        left: -6%;
+        top: -4%;
+        width: 41%;
+        height: 38%;
+        --size: 151%;
+      }
+      .graph {
+        left: 39%;
+        top: -8%;
+        width: 26%;
+        height: 32%;
+        --size: 200%;
+        --x: -50%;
+      }
+      .parts {
+        right: -7%;
+        top: -7%;
+        width: 34%;
+        height: 65%;
+        --size: 177%;
+      }
+      .stand {
+        left: -8%;
+        bottom: -12%;
+        width: 35%;
+        height: 72%;
+        --size: 198%;
+      }
+      .blocks {
+        left: 21%;
+        bottom: -12%;
+        width: 24%;
+        height: 36%;
+        --size: 165%;
+      }
+      .circuit {
+        right: -4%;
+        bottom: -12%;
+        width: 42%;
+        height: 48%;
+        --size: 190%;
+      }
+      @media (max-aspect-ratio: 1/1) {
+        h1 {
+          font-size: min(8.5vw, 5.3vh);
+        }
+        .side {
+          width: 68%;
+          height: 27%;
+          left: -12%;
+          top: -1%;
+        }
+        .graph {
+          width: 48%;
+          height: 18%;
+          left: 1%;
+          top: 21%;
+        }
+        .parts {
+          width: 55%;
+          height: 39%;
+          right: -12%;
+          top: 2%;
+        }
+        .stand {
+          width: 58%;
+          height: 42%;
+          left: -17%;
+          bottom: -4%;
+        }
+        .blocks {
+          width: 38%;
+          height: 17%;
+          left: 72%;
+          bottom: -4%;
+          --size: 240%;
+        }
+        .circuit {
+          width: 65%;
+          height: 25%;
+          right: -15%;
+          bottom: 13%;
+        }
+      }
+      .guides {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        color: #70cfbc;
+        fill: none;
+        stroke: currentColor;
+      }
+      .guides path {
+        vector-effect: non-scaling-stroke;
+      }
+      .guides g {
+        opacity: 0.67;
+      }
+      .guides g path {
+        stroke-dasharray: 4 4;
+        stroke-width: 1;
+      }
+      .guides .node {
+        stroke-width: 7;
+        stroke-dasharray: none;
+        stroke-linecap: round;
+      }
+      .guides .frame {
+        stroke-width: 1.5;
+      }
+      .portrait {
+        display: none;
+      }
+      @media (max-aspect-ratio: 1/1) {
+        .portrait {
+          display: block;
+        }
+        .wide {
+          display: none;
+        }
+        .side {
+          height: 21%;
+        }
+        .parts {
+          height: 35%;
+        }
+        .stand {
+          height: 39%;
+        }
+        .circuit {
+          height: 22%;
+        }
+      }
+      .drawings button:is(:hover, :focus-visible) {
+        filter: brightness(1.2);
+      }
+      .guides g.active {
+        opacity: 1;
+      }
+      .guides g.active path:first-child {
+        stroke-dasharray: none;
+        stroke-width: 1.5;
+      }
+      .guides g.active .node {
+        stroke-width: 10;
+      }
+      dialog {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        max-width: 96vw;
+      }
+      dialog::backdrop {
+        background: #10100ff5;
+      }
+      dialog img {
+        display: block;
+        max-width: 96vw;
+        max-height: 80dvh;
+      }
+      dialog button {
+        display: block;
+        margin: 0 0 10px auto;
+        background: #252320;
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        font-size: 24px;
+      }
+      .down {
+        position: absolute;
+        bottom: max(24px, env(safe-area-inset-bottom));
+        left: calc(50% + 100px);
+        width: 44px;
+        height: 44px;
+        justify-content: center;
+        color: #7cc9b9;
+        font-size: 24px;
+      }
+      .down:hover {
+        background: #252320;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
+      }
+      .content {
+        width: min(1180px, 90%);
+        margin: auto;
+        padding-bottom: 10vh;
+      }
+      section {
+        padding-top: clamp(52px, 7vw, 100px);
+      }
+      h2 {
+        margin: 0 0 0.65em;
+        font-size: clamp(32px, 4vw, 56px);
+        line-height: 1.08;
+        letter-spacing: -0.05em;
+        font-weight: 600;
+      }
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .gallery button {
+        padding: 5%;
+        border: 1px solid #393733;
+        border-radius: 14px;
+        background: #1f1e1b;
+        cursor: zoom-in;
+      }
+      .gallery img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1.28;
+        object-fit: contain;
+        filter: invert(1);
+        mix-blend-mode: screen;
+        opacity: 0.85;
+      }
+      .gallery button:hover {
+        border-color: #5db8a6;
+      }
+      .gallery button:hover img {
+        opacity: 1;
+      }
+      .results {
+        border: 1px solid #393733;
+        border-radius: 14px;
+        overflow: auto;
+        background: #1f1e1b;
+      }
+      table {
+        width: 100%;
+        border-spacing: 0;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(15px, 1.5vw, 19px);
+      }
+      th,
+      td {
+        padding: 1em 1.15em;
+      }
+      th {
+        font-weight: 500;
+      }
+      thead {
+        color: #bbb8ae;
+        font-size: 0.86em;
+      }
+      tbody :is(th, td) {
+        border-top: 1px solid #393733;
+      }
+      th:first-child {
+        text-align: left;
+        position: sticky;
+        left: 0;
+        background: #1f1e1b;
+      }
+      .featured,
+      .featured th {
+        background: #20342f;
+        color: #89decf;
+      }
+      .metrics p {
+        max-width: 70ch;
+        line-height: 1.55;
+        color: #bbb8ae;
+        margin: 0 0 24px;
+      }
+      .metrics small {
+        display: block;
+        margin-top: 16px;
+        color: #aaa79f;
+        line-height: 1.5;
+      }
+      .viewer {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+      .viewer button {
+        margin: 12px 0 0;
+      }
+      .viewer button:hover {
+        background: #4a4741;
+      }
+      @media (max-width: 850px) {
+        .gallery {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+        th,
+        td {
+          padding: 14px 10px;
+        }
+      }
+      @media (max-width: 540px) {
+        .gallery {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="hero">
+        <div>
+          <h1>Автономный <br />перехватчик БПЛА</h1>
+          <a
+            class="studio"
+            href="https://huggingface.co/ReNothingg/drone-studio"
+          >
+            Hugging Face
+            <svg
+              aria-hidden="true"
+              width="1em"
+              height="1em"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 19 19 5M6 5h13v13" />
+            </svg>
+          </a>
+        </div>
+        <a class="telegram" href="https://t.me/daich">Telegram · @daich</a>
+        <div class="drawings">
+          <button class="side">
+            <img src="sheets/2.png" alt="Проекции" />
+          </button>
+          <button class="graph">
+            <img src="sheets/6.png" alt="Графики" />
+          </button>
+          <button class="parts"><img src="sheets/3.png" alt="Детали" /></button>
+          <button class="stand"><img src="sheets/1.png" alt="Стойка" /></button>
+          <button class="blocks">
+            <img src="sheets/5.png" alt="Блок-схема" />
+          </button>
+          <button class="circuit">
+            <img src="sheets/4.png" alt="Схемы" />
+          </button>
+          <svg
+            class="guides wide"
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="frame"
+              d="M218 350v-30h22 M760 320h22v30 M218 650v30h22 M760 680h22v-30"
+            />
+            <g>
+              <path d="M154 206H218V320" />
+              <path class="node" d="M154 206h0" />
+            </g>
+            <g>
+              <path d="M500 152V320" />
+              <path class="node" d="M500 152h0" />
+            </g>
+            <g>
+              <path d="M850 243H782V320" />
+              <path class="node" d="M850 243h0" />
+            </g>
+            <g>
+              <path d="M135 564H185V680H218" />
+              <path class="node" d="M135 564h0" />
+            </g>
+            <g>
+              <path d="M333 829V721H391V680" />
+              <path class="node" d="M333 829h0" />
+            </g>
+            <g>
+              <path d="M827 792H782V680" />
+              <path class="node" d="M827 792h0" />
+            </g>
+          </svg>
+          <svg
+            class="guides portrait"
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              class="frame"
+              d="M65 405v-18h37 M898 387h37v18 M65 595v18h37 M898 613h37v-18"
+            />
+            <g>
+              <path d="M330 115H510V387" />
+              <path class="node" d="M330 115h0" />
+            </g>
+            <g>
+              <path d="M220 301V360H65V387" />
+              <path class="node" d="M220 301h0" />
+            </g>
+            <g>
+              <path d="M755 240V354H935V387" />
+              <path class="node" d="M755 240h0" />
+            </g>
+            <g>
+              <path d="M195 745V651H65V613" />
+              <path class="node" d="M195 745h0" />
+            </g>
+            <g>
+              <path d="M844 907V864H435V613" />
+              <path class="node" d="M844 907h0" />
+            </g>
+            <g>
+              <path d="M780 770V650H935V613" />
+              <path class="node" d="M780 770h0" />
+            </g>
+          </svg>
+        </div>
+        <a class="down" href="#gallery" aria-label="К галерее">↓</a>
+      </div>
+      <div class="content">
+        <section id="gallery">
+          <h2>Чертежи</h2>
+          <div class="gallery"></div>
+        </section>
+        <section class="metrics">
+          <h2>Бенчмарки моделей</h2>
+          <p>
+            «Ястраб» показал лучший средний результат на трёх тестовых наборах —
+            0,914 mAP@0,5. Обработка одного кадра заняла 13 мс.
+          </p>
+          <div
+            class="results"
+            role="region"
+            aria-label="Сравнение моделей распознавания"
+            tabindex="0"
+          >
+            <table aria-describedby="method">
+              <thead>
+                <tr>
+                  <th scope="col">Модель</th>
+                  <th scope="col">Среднее</th>
+                  <th scope="col">На кадр</th>
+                  <th scope="col">DUT Anti-UAV</th>
+                  <th scope="col">Halmstad</th>
+                  <th scope="col">Anti-UAV300</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="featured">
+                  <th scope="row">Ястраб</th>
+                  <td>0,914</td>
+                  <td>13 мс</td>
+                  <td>0,928</td>
+                  <td>0,856</td>
+                  <td>0,959</td>
+                </tr>
+                <tr>
+                  <th scope="row">Сокал</th>
+                  <td>0,899</td>
+                  <td>8 мс</td>
+                  <td>0,888</td>
+                  <td>0,839</td>
+                  <td>0,971</td>
+                </tr>
+                <tr>
+                  <th scope="row">Арол</th>
+                  <td>0,899</td>
+                  <td>17 мс</td>
+                  <td>0,930</td>
+                  <td>0,807</td>
+                  <td>0,959</td>
+                </tr>
+                <tr>
+                  <th scope="row">Беркут</th>
+                  <td>0,893</td>
+                  <td>25 мс</td>
+                  <td>0,944</td>
+                  <td>0,783</td>
+                  <td>0,952</td>
+                </tr>
+                <tr>
+                  <th scope="row">Бусел</th>
+                  <td>0,577</td>
+                  <td>8 мс</td>
+                  <td>0,899</td>
+                  <td>0,011</td>
+                  <td>0,822</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <small id="method"
+            >mAP@0,5 оценивает качество обнаружения дронов в кадре по шкале от 0
+            до 1. Доля успешных перехватов здесь не измерялась. Время на кадр
+            зависит от оборудования. Источник — таблица 2.2 исследования.</small
+          >
+        </section>
+      </div>
+    </main>
+    <dialog aria-label="Чертёж">
+      <img alt="" />
+      <div class="viewer">
+        <button aria-label="Предыдущий чертёж">←</button>
+        <button aria-label="Закрыть">×</button>
+        <button aria-label="Следующий чертёж">→</button>
+      </div>
+    </dialog>
+    <script>
+      const dialog = document.querySelector("dialog");
+      const original = dialog.querySelector("img");
+      const sheets = [...document.querySelectorAll(".drawings img")];
+      const gallery = document.querySelector(".gallery");
+      let index = 0;
+      function show(i) {
+        index = (i + sheets.length) % sheets.length;
+        original.src = sheets[index].src;
+        original.alt = sheets[index].alt;
+        if (!dialog.open) dialog.showModal();
+      }
+      sheets.forEach((image, i) => {
+        const button = image.parentElement;
+        const tile = document.createElement("button");
+        tile.append(image.cloneNode());
+        gallery.append(tile);
+        button.onclick = tile.onclick = () => show(i);
+        const lines = [...document.querySelectorAll(".guides")].map(
+          (svg) => svg.querySelectorAll("g")[i],
+        );
+        function highlight(active) {
+          lines.forEach((line) => line.classList.toggle("active", active));
+        }
+        button.onpointerenter = button.onfocus = () => highlight(true);
+        button.onpointerleave = button.onblur = () => highlight(false);
+      });
+      const [prev, closeButton, next] = dialog.querySelectorAll("button");
+      prev.onclick = () => show(index - 1);
+      next.onclick = () => show(index + 1);
+      closeButton.onclick = () => dialog.close();
+      dialog.onclick = (event) => {
+        if (event.target === dialog) dialog.close();
+      };
+      dialog.onkeydown = (event) => {
+        if (event.key === "ArrowLeft") show(index - 1);
+        if (event.key === "ArrowRight") show(index + 1);
+      };
+    </script>
+  </body>
 </html>
