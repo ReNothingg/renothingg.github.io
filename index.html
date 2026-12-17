@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <script>
-        if (window.location.search === '?drone') {
+        if (['?drone', '?contact'].includes(window.location.search)) {
             window.location.replace('/research/drone/');
         }
     </script>
@@ -684,7 +684,7 @@
         <section id="contact">
             <div class="container contact-grid">
                 <div class="contact-intro">
-                    <h3 class="section-title"><a class="section-permalink" href="?contact" data-section-link="contact">Связаться со мной</a></h3>
+                    <h3 class="section-title"><a class="section-permalink" href="/research/drone/">Связаться со мной</a></h3>
                     <p>Если есть вопросы, предложения или заказ — пишите в Telegram. Обычно отвечаю по делу, когда понимаю задачу и контекст.</p>
                 </div>
 
