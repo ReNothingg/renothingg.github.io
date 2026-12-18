@@ -10,7 +10,7 @@
   margin-bottom: clamp(24px, 3vw, 48px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .exhibit-track.has-scene { height: 340vh; height: 340svh; }
+  .exhibit-track.has-scene { height: 415vh; height: 415svh; }
 }
 .exhibit {
   --mint: #78d6c1;
@@ -59,6 +59,100 @@
 .exhibit canvas:focus-visible { outline-offset: -6px; }
 .exhibit.ready canvas { opacity: 1; }
 .exhibit.ready .exhibit-poster, .exhibit [hidden] { display: none; }
+.exhibit-notes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.exhibit-notes svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  color: var(--mint);
+  overflow: visible;
+}
+.exhibit-notes polyline {
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+  opacity: .8;
+}
+.exhibit-note {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.exhibit-copy {
+  position: absolute;
+  width: min(22%, 305px);
+  transform: translateY(-50%);
+  color: #faf9f5;
+  line-height: 1.4;
+  font-size: clamp(14px, 1.22vw, 21px);
+  letter-spacing: -.012em;
+  text-wrap: balance;
+}
+.left .exhibit-copy { left: 7%; }
+.right .exhibit-copy { right: 7%; text-align: right; }
+.exhibit-copy strong {
+  display: block;
+  font-size: clamp(20px, 2vw, 36px);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  font-weight: 600;
+  margin-bottom: .35em;
+  text-wrap: balance;
+}
+.exhibit-copy span { color: #c1ccc8; }
+.exhibit-copy small {
+  display: block;
+  margin-top: .65em;
+  color: var(--mint);
+  font-size: .82em;
+  font-weight: 500;
+}
+@media (min-width: 740px) and (max-width: 1100px) {
+  .left .exhibit-copy { left: 4%; }
+  .right .exhibit-copy { right: 4%; }
+  .exhibit-copy { width: 23%; }
+}
+@media (max-width: 1024px) and (orientation: portrait) {
+  .exhibit canvas:not([hidden]) {
+    top: 88px;
+    height: calc(100% - var(--floor) - 260px);
+  }
+  .exhibit-copy {
+    transform: none;
+    width: min(82%, 335px);
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .exhibit-copy strong { font-size: 19px; margin-bottom: 4px; }
+  .exhibit-copy small { margin-top: 3px; font-size: 12px; }
+  .left .exhibit-copy { left: 18px; }
+  .right .exhibit-copy { right: 18px; }
+  .upper .exhibit-copy { top: max(10px, env(safe-area-inset-top)); }
+  .lower .exhibit-copy { bottom: calc(var(--floor) + 99px); }
+}
+@media (max-height: 480px) and (orientation:landscape) {
+  .exhibit-copy { width: 21%; font-size: 12px; line-height: 1.22; }
+  .exhibit-copy strong { font-size: 17px; }
+  .exhibit-copy small { margin-top: 3px; font-size: 11px; }
+  .left .exhibit-copy { left: max(8%,56px); }
+  .right .exhibit-copy { right: max(10%,78px); }
+}
+
+@media (min-width: 600px) and (max-width: 1024px) and (orientation: portrait) {
+  .exhibit-copy { width: 52%; font-size: 16px; }
+  .exhibit-copy strong { font-size: 22px; }
+  .exhibit-copy small { font-size: 13px; }
+  .exhibit canvas:not([hidden]) { top: 113px; height: calc(100% - var(--floor) - 318px); }
+}
+.exhibit:not(.ready) .exhibit-notes { display: block; visibility: hidden; }
 .exhibit-controls button {
   display: grid;
   place-items: center;
@@ -75,21 +169,12 @@
 .exhibit-controls button svg { pointer-events: none; }
 .exhibit-controls button:not([aria-pressed=true]) svg + svg,
 .exhibit-controls button[aria-pressed=true] svg:first-child { display: none; }
-.exhibit-controls :is([data-action=next], [data-action=prev]), .exhibit-actions {
+.exhibit-actions {
   background: rgba(57,60,58,.65);
   backdrop-filter: blur(20px) saturate(135%);
   -webkit-backdrop-filter: blur(20px) saturate(135%);
   box-shadow: inset 0 1px 0 #ffffff17, 0 6px 24px #00000028;
 }
-.exhibit-controls :is([data-action=next], [data-action=prev]) {
-  position: absolute;
-  top: calc(50% - 72px);
-  width: 50px;
-  height: 50px;
-}
-.exhibit-controls :is([data-action=next], [data-action=prev]) svg { width: 26px; height: 26px; }
-.exhibit-controls [data-action=prev] { left: clamp(22px,6vw,114px); }
-.exhibit-controls [data-action=next] { right: clamp(22px,6vw,114px); }
 .exhibit-dock {
   position: absolute;
   bottom: var(--floor);
@@ -176,21 +261,9 @@
 html:has(.exhibit.expanded) { overflow: hidden; }
 @media (max-width: 760px) {
   .exhibit { --floor: max(15px, env(safe-area-inset-bottom)); }
-  .exhibit-track.has-scene { height: 294svh; }
+  .exhibit-track.has-scene { height: 365svh; }
   .exhibit-actions { padding: 4px 5px; gap: 0; }
   .exhibit-actions input { width: clamp(58px, calc(100vw - 264px), 126px); }
-  .exhibit-controls :is([data-action=prev],[data-action=next]) {
-    top: auto;
-    bottom: calc(var(--floor) + 52px);
-    width: 44px;
-    height: 44px;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  .exhibit-controls [data-action=prev] { left: calc(50% - 134px); }
-  .exhibit-controls [data-action=next] { right: calc(50% - 134px); }
   .exhibit-controls .exhibit-views button { height: 44px; }
   .exhibit-dock { gap: 0; }
   .exhibit canvas, .exhibit-poster { height: calc(100% - var(--floor) - 95px); }
@@ -198,14 +271,13 @@ html:has(.exhibit.expanded) { overflow: hidden; }
 @media (max-height: 480px) and (orientation:landscape) {
   .exhibit canvas, .exhibit-poster { height: 100%; }
   .exhibit { --floor: 10px; }
-  .exhibit-dock { left: auto; right: 12px; bottom: 50%; transform: translateY(50%); }
-  .exhibit-views { display: none; }
+  .exhibit-dock { inset: 0; transform: none; display: block; }
+  .exhibit-views, .exhibit-actions { position: absolute; top: 50%; transform: translateY(-50%); }
+  .exhibit-views { flex-direction: column; left: max(14px, env(safe-area-inset-left)); }
+  .exhibit-actions { right: max(12px, env(safe-area-inset-right)); }
+  .exhibit-views button[aria-current=true]::before { width: 7px; height: 24px; }
   .exhibit-actions { flex-direction: column; padding: 4px; gap: 1px; }
   .exhibit-actions input { display:none; }
-  .exhibit-controls :is([data-action=prev],[data-action=next]) {
-    top: auto; right: auto; left: 12px; bottom: calc(50% + 6px); width:44px; height:44px;
-  }
-  .exhibit-controls [data-action=next] { bottom: auto; top: calc(50% + 6px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .exhibit-track.has-scene { height: auto; }
