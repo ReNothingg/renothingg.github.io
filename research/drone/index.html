@@ -56,15 +56,31 @@
         font-weight: 600;
         border-radius: 12px;
       }
+      .project-links {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: clamp(6px, 1vw, 14px);
+      }
       .studio {
         background: #5db8a6;
         color: #181715;
-        padding: 0.9em 1.65em;
-        font-size: clamp(20px, 2vw, 30px);
+        padding: 0.88em 1.1em;
+        min-height: 44px;
+        gap: 0.55em;
+        font-size: clamp(14px, 2vw, 26px);
         letter-spacing: -0.035em;
       }
       .studio:hover {
         background: #7cc9b9;
+      }
+      .studio.models {
+        color: inherit;
+        background: #252320;
+        border: 1px solid #4a4741;
+      }
+      .studio.models:hover {
+        background: #2f2c28;
       }
       .telegram {
         position: absolute;
@@ -432,25 +448,46 @@
       <div class="hero">
         <div>
           <h1>Автономный <br />перехватчик БПЛА</h1>
-          <a
-            class="studio"
-            href="https://huggingface.co/ReNothingg/drone-studio"
-          >
-            Hugging Face
-            <svg
-              aria-hidden="true"
-              width="1em"
-              height="1em"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+          <nav class="project-links" aria-label="Сервисы проекта">
+            <a
+              class="studio"
+              href="https://drone.renot.dev/"
             >
-              <path d="M5 19 19 5M6 5h13v13" />
-            </svg>
-          </a>
+              Drone Studio
+              <svg
+                aria-hidden="true"
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 19 19 5M6 5h13v13" />
+              </svg>
+            </a>
+            <a
+              class="studio models"
+              href="https://huggingface.co/ReNothingg/drone-studio/tree/main"
+            >
+              Hugging Face
+              <svg
+                aria-hidden="true"
+                width="1em"
+                height="1em"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+              </svg>
+            </a>
+          </nav>
         </div>
         <a class="telegram" href="https://t.me/daich">Telegram · @daich</a>
         <div class="drawings">
