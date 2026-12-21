@@ -8,7 +8,9 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://renot.dev/sale/p2c/">
   <link rel="icon" type="image/svg+xml" href="cat.svg">
-  <meta name="theme-color" content="#f8fffe">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="PayTalon">
@@ -21,9 +23,7 @@
   <meta name="twitter:title" content="PayTalon — ловец P2C-ордеров для CryptoBot">
   <meta name="twitter:description" content="Автоматический приём P2C-заявок, личный кабинет и Telegram-бот. Обновления входят в стоимость софта.">
   <meta name="twitter:image" content="https://renot.dev/sale/p2c/cat.svg">
-  <link rel="preload" href="fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=panel1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -56,7 +56,7 @@
     ]
   }
   </script>
-  <script defer src="lake.js"></script>
+  <script defer src="lake.js?v=panel1"></script>
   <script defer src="order.js"></script>
 </head>
 <body id="top">
@@ -66,208 +66,212 @@
   </svg>
 
   <main>
-    <section class="hero" aria-labelledby="headline">
-      <div class="art" aria-hidden="true">
-        <canvas id="lake" width="440" height="204"></canvas>
-        <div class="catch-bubble"><span></span><b>12 500 ₽</b></div>
-      </div>
-      <div class="wrap intro">
-        <h1 id="headline">Ловец заявок<br>для <em>CryptoBot</em></h1>
+    <section class="catch" aria-labelledby="headline">
+      <div class="intro">
+        <div class="stage" aria-hidden="true">
+          <canvas id="lake" width="360" height="360"></canvas>
+        </div>
+        <h1 id="headline">Ловец заявок для <em>CryptoBot</em></h1>
         <p>PayTalon автоматически принимает P2C-ордера в&nbsp;CryptoBot по заданным суммам и&nbsp;присылает QR-коды в&nbsp;Telegram. Оплачивайте через СБП вручную или подключите автооплату.</p>
         <div class="intro-actions">
           <a class="button solid" href="#price">Выбрать комплект <svg><use href="#arrow"/></svg></a>
-          <a class="button glass" href="https://renot.dev/sale/autopay/" target="_blank" rel="noopener noreferrer">Автооплата <svg><use href="#arrow"/></svg></a>
+          <a class="button secondary" href="https://renot.dev/sale/autopay/" target="_blank" rel="noopener noreferrer">Автооплата <svg><use href="#arrow"/></svg></a>
         </div>
       </div>
     </section>
 
-    <section class="wrap features" aria-label="Как работает PayTalon">
-      <article>
-        <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true"><path fill="#228674" d="M4 7h24v2H4zM2 9h28v16H2zM4 25h24v2H4z"/><path fill="#8fe0be" d="M4 9h24v14H4z"/><path fill="#dcffdf" d="M6 11h20v10H6z"/><path fill="#36b08d" d="M12 13h8v6h-8zM14 11h4v10h-4zM8 15h2v2H8zM22 15h2v2h-2z"/><path fill="#fff" d="M14 13h2v3h-2z"/></svg>
-        <h2>Суммы и аккаунты</h2>
-        <p>Подключите несколько аккаунтов одновременно. Задайте общие суммы или свой диапазон для каждого.</p>
-      </article>
-      <article>
-        <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true"><path fill="#1e78b4" d="M2 13h5v-2h5V9h5V7h5V5h7v7h-1v6h-1v6h-1v5h-5v-2h-3v-2h-3v-2h-3v3h-2v-6H7v-2H2z"/><path fill="#6ccaff" d="M4 14h5v-2h5v-2h5V8h5V6h3v7h-1v6h-1v7h-3v-2h-3v-2h-3v-2H9v-3H4z"/><path fill="#fff" d="M10 17h3v-2h3v-2h3v-2h3V9h2v2h-2v2h-2v2h-2v2h-2v2h-2v3h-2v-2h-2z"/></svg>
-        <h2>Заявки в Telegram</h2>
-        <p>Каждая пойманная заявка сопровождается QR-кодом, прямой ссылкой на оплату и информацией о заказе.</p>
-      </article>
-      <article>
-        <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true"><path fill="#91622c" d="M2 5h28v21H2z"/><path fill="#f3af52" d="M4 7h24v16H4z"/><path fill="#fff6de" d="M5 11h22v11H5z"/><path fill="#bb7541" d="M6 8h2v1H6zm4 0h2v1h-2zM8 17h3v4H8zM14 15h3v6h-3zM20 13h3v8h-3z"/></svg>
-        <h2>Личный кабинет</h2>
-        <p>Подтвердить оплату или отменить заявку можно прямо на сайте или в Telegram. Все открытые заявки видны в одном окне.</p>
-      </article>
-    </section>
+    <div class="content">
+      <section aria-labelledby="overview">
+        <h2 id="overview">Возможности PayTalon</h2>
+        <div class="features">
+          <article>
+            <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true"><path fill="#228674" d="M4 7h24v2H4zM2 9h28v16H2zM4 25h24v2H4z"/><path fill="#8fe0be" d="M4 9h24v14H4z"/><path fill="#dcffdf" d="M6 11h20v10H6z"/><path fill="#36b08d" d="M12 13h8v6h-8zM14 11h4v10h-4zM8 15h2v2H8zM22 15h2v2h-2z"/><path fill="#fff" d="M14 13h2v3h-2z"/></svg>
+            <h3>Суммы и аккаунты</h3>
+            <p>Подключите несколько аккаунтов одновременно. Задайте общие суммы или свой диапазон для каждого.</p>
+          </article>
+          <article>
+            <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true"><path fill="#1e78b4" d="M2 13h5v-2h5V9h5V7h5V5h7v7h-1v6h-1v6h-1v5h-5v-2h-3v-2h-3v-2h-3v3h-2v-6H7v-2H2z"/><path fill="#6ccaff" d="M4 14h5v-2h5v-2h5V8h5V6h3v7h-1v6h-1v7h-3v-2h-3v-2h-3v-2H9v-3H4z"/><path fill="#fff" d="M10 17h3v-2h3v-2h3v-2h3V9h2v2h-2v2h-2v2h-2v2h-2v2h-2v3h-2v-2h-2z"/></svg>
+            <h3>Заявки в Telegram</h3>
+            <p>Каждая пойманная заявка сопровождается QR-кодом, прямой ссылкой на оплату и информацией о заказе.</p>
+          </article>
+          <article>
+            <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true"><path fill="#91622c" d="M2 5h28v21H2z"/><path fill="#f3af52" d="M4 7h24v16H4z"/><path fill="#fff6de" d="M5 11h22v11H5z"/><path fill="#bb7541" d="M6 8h2v1H6zm4 0h2v1h-2zM8 17h3v4H8zM14 15h3v6h-3zM20 13h3v8h-3z"/></svg>
+            <h3>Личный кабинет</h3>
+            <p>Подтвердить оплату или отменить заявку можно прямо на сайте или в Telegram. Все открытые заявки видны в одном окне.</p>
+          </article>
+        </div>
+      </section>
 
-    <section class="wrap block split" id="features">
-      <div>
-        <h2>Как ловить<br>P2C-ордера?</h2>
-        <p>Например, укажите для первого аккаунта от 5&nbsp;000 до 10&nbsp;000&nbsp;₽, а для второго — от 15&nbsp;000 до 30&nbsp;000&nbsp;₽. PayTalon автоматически отбирает заявки по правилам каждого аккаунта.</p>
-        <p>Менять суммы, запускать и останавливать ловлю можно в личном кабинете или прямо в Telegram.</p>
-      </div>
-      <dl class="tools">
+      <section id="features">
         <div>
-          <dt>Бюджет сбора</dt>
-          <dd>Задайте общую сумму сбора. В кабинете видно, сколько уже поймано, сколько в резерве и какой остаток доступен. При достижении лимита ловля остановится.</dd>
+          <h2>Как ловить P2C-ордера?</h2>
+          <p>Например, укажите для первого аккаунта от 5&nbsp;000 до 10&nbsp;000&nbsp;₽, а для второго — от 15&nbsp;000 до 30&nbsp;000&nbsp;₽. PayTalon автоматически отбирает заявки по правилам каждого аккаунта.</p>
+          <p>Менять суммы, запускать и останавливать ловлю можно в личном кабинете или прямо в Telegram.</p>
         </div>
+        <dl class="tools">
+          <div>
+            <dt>Бюджет сбора</dt>
+            <dd>Задайте общую сумму сбора. В кабинете видно, сколько уже поймано, сколько в резерве и какой остаток доступен. При достижении лимита ловля остановится.</dd>
+          </div>
+          <div>
+            <dt>Исключения и защита от дублей</dt>
+            <dd>PayTalon отсеивает повторные заявки. Нежелательного мерчанта можно исключить прямо из карточки заказа, а позже вернуть через поиск по списку.</dd>
+          </div>
+          <div>
+            <dt>Активные платежи и споры</dt>
+            <dd>Переключайтесь между открытыми заявками. В каждой видны сумма, мерчант, время и статус. Для споров есть отдельный список с причинами и датами открытия.</dd>
+          </div>
+          <div>
+            <dt>Лента событий и статистика</dt>
+            <dd>Следите за заявками в реальном времени. Смотрите, сколько заявок найдено, взято и подтверждено за день и какие суммы пришлись на каждый аккаунт.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="extras" aria-label="Автооплата и обновления">
+        <article id="autopay">
+          <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true">
+            <path fill="#16383c" d="M9 1h14v2h2v26h-2v2H9v-2H7V3h2z"/>
+            <path fill="#93e1cc" d="M9 4h14v22H9z"/>
+            <path fill="#f3fffd" d="M11 6h10v18H11zM14 27h4v2h-4z"/>
+            <path fill="#149677" d="M12 14h2v2h2v-2h1v-2h2v-2h2v4h-2v2h-1v2h-2v2h-2v-2h-2z"/>
+            <path fill="#efb541" d="M27 4h2v2h2v2h-2v2h-2V8h-2V6h2zM3 19h2v2h2v2H5v2H3v-2H1v-2h2z"/>
+          </svg>
+          <h2>Автооплата QR через СБП</h2>
+          <p>PayTalon AutoPay открывает банк на телефоне, сверяет сумму, оплачивает QR по СБП и отправляет чек. Вы задаёте минимальный остаток для каждого банка.</p>
+          <p>AutoPay продаётся отдельно. На странице модуля есть видео работы, список банков и калькулятор цены.</p>
+          <a class="text-link" href="https://renot.dev/sale/autopay/" target="_blank" rel="noopener noreferrer">Перейти на сайт AutoPay <svg><use href="#arrow"/></svg></a>
+        </article>
+        <article id="updates">
+          <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true">
+            <path fill="#235582" d="M3 6h26v2h2v15h-2v2H14v2h-2v2H7v-4H3v-2H1V8h2z"/>
+            <path fill="#68b7f4" d="M3 8h26v15H13v2h-2v2H9v-4H3z"/>
+            <path fill="#fff" d="M6 14h4v3H6zM14 14h4v3h-4zM22 14h4v3h-4z"/>
+            <path fill="#ea7553" d="M24 1h6v2h2v6h-2v2h-6V9h-2V3h2z"/>
+            <path fill="#fff" d="M25 3h2v2h-2z"/>
+          </svg>
+          <h2>Канал с обновлениями</h2>
+          <p>В <a href="https://t.me/PayTalonQR" target="_blank" rel="noopener noreferrer">@PayTalonQR</a> я публикую новости PayTalon, рассказываю, что изменилось в новых версиях и какие ошибки исправил.</p>
+          <p>Обновления входят в стоимость исходного кода. Чтобы получить новую или предыдущую версию, напишите <a href="https://t.me/jaims" target="_blank" rel="noopener noreferrer">@jaims</a>.</p>
+          <a class="text-link" href="https://t.me/PayTalonQR" target="_blank" rel="noopener noreferrer">Читать канал в Telegram <svg><use href="#arrow"/></svg></a>
+        </article>
+      </section>
+
+      <section id="price">
         <div>
-          <dt>Исключения и защита от дублей</dt>
-          <dd>PayTalon отсеивает повторные заявки. Нежелательного мерчанта можно исключить прямо из карточки заказа, а позже вернуть через поиск по списку.</dd>
+          <h2>Стоимость PayTalon</h2>
+          <p>Каждую позицию можно купить отдельно. Если софт уже есть, выберите только список серверов или установку.</p>
+          <p>Отметьте нужные позиции. В Telegram откроется черновик заказа с итоговой суммой.</p>
+          <div class="presets" role="group" aria-label="Быстрый выбор" hidden>
+            <button type="button" data-items="servers">Только список серверов <b>75 $</b></button>
+            <button type="button" data-items="software servers setup">Софт, список и установка <b>290 $</b></button>
+          </div>
         </div>
-        <div>
-          <dt>Активные платежи и споры</dt>
-          <dd>Переключайтесь между открытыми заявками. В каждой видны сумма, мерчант, время и статус. Для споров есть отдельный список с причинами и датами открытия.</dd>
+        <form class="pricing" aria-label="Выбор позиций">
+          <label class="price-row">
+            <input type="checkbox" name="software" value="200" checked>
+            <span><strong>Исходный код PayTalon</strong><small>Ловец, личный кабинет, Telegram-бот и обновления.</small></span>
+            <b>200 $</b>
+          </label>
+          <label class="price-row">
+            <input type="checkbox" name="servers" value="75">
+            <span><strong>Информация о серверах</strong><small>Список провайдеров и результаты замеров. Аренду оплачиваете провайдеру отдельно.</small></span>
+            <b>75 $</b>
+          </label>
+          <label class="price-row">
+            <input type="checkbox" name="setup" value="15">
+            <span><strong>Установка на сервер</strong><small>Установлю вашу копию PayTalon на арендованный вами сервер.</small></span>
+            <b>15 $</b>
+          </label>
+          <label class="price-row">
+            <input type="checkbox" name="materials" value="100">
+            <span><strong>Пакет технических материалов</strong><small>Результаты 12 месяцев наблюдений и рекомендации по работе с ловцом.</small></span>
+            <b>100 $</b>
+          </label>
+          <div class="total">Итого <output aria-live="polite">200 $</output></div>
+          <a class="button solid" id="purchase" href="https://t.me/jaims" target="_blank" rel="noopener noreferrer"><svg><use href="#plane"/></svg><span>Написать в Telegram</span></a>
+          <noscript>Для расчёта стоимости включите JavaScript или отправьте список позиций в Telegram.</noscript>
+        </form>
+      </section>
+
+      <section id="faq">
+        <div class="faq-title">
+          <h2>Частые вопросы</h2>
+          <a class="text-link" href="https://t.me/jaims" target="_blank" rel="noopener noreferrer">Задать вопрос @jaims <svg><use href="#arrow"/></svg></a>
         </div>
-        <div>
-          <dt>Лента событий и статистика</dt>
-          <dd>Следите за заявками в реальном времени. Смотрите, сколько заявок найдено, взято и подтверждено за день и какие суммы пришлись на каждый аккаунт.</dd>
+        <div class="questions">
+          <h3>Покупка и запуск</h3>
+          <details>
+            <summary>Что входит в стоимость ловца для CryptoBot за 200 $?</summary>
+            <p>Вы получите архив с исходным кодом PayTalon. В комплект входит собственный сайт с личным кабинетом и Telegram-бот. Обновления включены. Установку, список серверов, материалы и AutoPay можно заказать отдельно.</p>
+          </details>
+          <details>
+            <summary>Можно купить только информацию о серверах?</summary>
+            <p>Да, за 75 $. Вы получите список провайдеров с результатами замеров. Софт покупать не нужно. Если сервер у вас уже есть, можно сразу использовать его.</p>
+          </details>
+          <details>
+            <summary>Сколько стоит запуск с вашей помощью?</summary>
+            <p>Если у вас есть сервер, софт и установка вместе стоят 215 $. Если нужен ещё и список провайдеров, получится 290 $. Сам сервер арендуете и оплачиваете отдельно. Если PayTalon уже куплен, можно заказать только установку за 15 $.</p>
+          </details>
+          <details>
+            <summary>Что нужно подготовить к установке?</summary>
+            <p>Нужны арендованный сервер, аккаунт с доступом к P2C в CryptoBot и Telegram для управления. Чтобы обсудить запуск, достаточно написать, есть ли у вас сервер, сколько аккаунтов хотите подключить и нужна ли автооплата.</p>
+          </details>
+          <details>
+            <summary>Как получить обновление после покупки?</summary>
+            <p>Анонсы выходят в <a href="https://t.me/PayTalonQR" target="_blank" rel="noopener noreferrer">@PayTalonQR</a>. Напишите <a href="https://t.me/jaims" target="_blank" rel="noopener noreferrer">@jaims</a> и укажите, какая версия у вас сейчас. Можно запросить и предыдущие версии софта.</p>
+          </details>
+
+          <h3>Ловля заявок в CryptoBot</h3>
+          <details>
+            <summary>Чем ловец P2C-ордеров отличается от ловца чеков в Telegram?</summary>
+            <p>Ловец чеков ищет ссылки на раздачи в чатах. PayTalon работает с платёжными заявками мерчанта в Криптоботе. Вы задаёте диапазон сумм, а бот принимает подходящие ордера и отправляет карточку с суммой, QR-кодом и ссылкой на оплату.</p>
+          </details>
+          <details>
+            <summary>Как настроить автоматический приём P2C-заявок?</summary>
+            <p>В личном кабинете выберите аккаунт и задайте минимальную и максимальную сумму ордера. Добавьте мерчантов, которых нужно пропускать, в «Исключения» и нажмите «Запустить». Новые заявки появятся в кабинете и в Telegram.</p>
+          </details>
+          <details>
+            <summary>Где посмотреть, сколько заявок поймал PayTalon?</summary>
+            <p>Откройте отчёт в личном кабинете или Telegram. Там видно, сколько заявок PayTalon нашёл и взял в работу за день, сколько оплат подтверждено и какую сумму собрал каждый аккаунт.</p>
+          </details>
+          <details>
+            <summary>Как ловить только чеки от 20 000 до 30 000 ₽?</summary>
+            <p>В разделе «Суммы» укажите минимум 20 000 ₽ и максимум 30 000 ₽. Сохраните настройки. PayTalon будет пропускать заявки за пределами этого диапазона.</p>
+          </details>
+          <details>
+            <summary>Можно запустить два аккаунта с разными суммами?</summary>
+            <p>Да, можно подключить несколько аккаунтов. Индивидуальный диапазон имеет приоритет над общим. Измените его в разделе «Суммы» на сайте или в боте. Уже взятые заявки останутся без изменений.</p>
+          </details>
+          <details>
+            <summary>Будет ли ловец работать, если закрыть ноутбук?</summary>
+            <p>Да. После запуска на сервере PayTalon работает круглосуточно, даже если закрыть личный кабинет. Заявки приходят в Telegram. Остановить ловлю можно кнопкой «Пауза».</p>
+          </details>
+          <details>
+            <summary>Что происходит с бюджетом при отмене заявки?</summary>
+            <p>Бюджет считает сумму пойманных заявок. Например, если из 50 000 ₽ вы взяли заявку на 12 500 ₽, останется 37 500 ₽ даже после отмены или возврата. Чтобы начать новый сбор, поставьте ловлю на паузу и завершите открытые заявки.</p>
+          </details>
+
+          <h3>Оплата и AutoPay</h3>
+          <details>
+            <summary>Заявка сама закроется после оплаты в банке?</summary>
+            <p>При ручной оплате проверьте в истории банка, что платёж прошёл, затем подтвердите его в личном кабинете или Telegram. Статус заявки отображается в CryptoBot.</p>
+          </details>
+          <details>
+            <summary>Для ловли нужен отдельный телефон?</summary>
+            <p>При ручной оплате отдельный Android не нужен. Для автооплаты потребуется устройство с банковским приложением и <a href="https://renot.dev/sale/autopay/" target="_blank" rel="noopener noreferrer">PayTalon AutoPay</a>.</p>
+          </details>
+          <details>
+            <summary>При покупке AutoPay доступны сразу все банки?</summary>
+            <p>Вы выбираете нужные банки отдельно. На <a href="https://renot.dev/sale/autopay/#pricing" target="_blank" rel="noopener noreferrer">сайте AutoPay</a> можно отметить несколько банков и сразу увидеть стоимость для своего набора.</p>
+          </details>
+          <details>
+            <summary>У нас уже есть своя автооплата. Можно её подключить?</summary>
+            <p>Напишите <a href="https://t.me/jaims" target="_blank" rel="noopener noreferrer">@jaims</a>, чем вы пользуетесь и как сейчас обрабатываете заявки. Интеграцию согласуем до покупки и рассчитаем отдельно от установки.</p>
+          </details>
         </div>
-      </dl>
-    </section>
-
-    <section class="wrap extras" aria-label="Автооплата и обновления">
-      <article id="autopay">
-        <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true">
-          <path fill="#16383c" d="M9 1h14v2h2v26h-2v2H9v-2H7V3h2z"/>
-          <path fill="#93e1cc" d="M9 4h14v22H9z"/>
-          <path fill="#f3fffd" d="M11 6h10v18H11zM14 27h4v2h-4z"/>
-          <path fill="#149677" d="M12 14h2v2h2v-2h1v-2h2v-2h2v4h-2v2h-1v2h-2v2h-2v-2h-2z"/>
-          <path fill="#efb541" d="M27 4h2v2h2v2h-2v2h-2V8h-2V6h2zM3 19h2v2h2v2H5v2H3v-2H1v-2h2z"/>
-        </svg>
-        <h2>Автооплата QR через СБП</h2>
-        <p>PayTalon AutoPay открывает банк на телефоне, сверяет сумму, оплачивает QR по СБП и отправляет чек. Вы задаёте минимальный остаток для каждого банка.</p>
-        <p>AutoPay продаётся отдельно. На странице модуля есть видео работы, список банков и калькулятор цены.</p>
-        <a class="text-link" href="https://renot.dev/sale/autopay/" target="_blank" rel="noopener noreferrer">Перейти на сайт AutoPay <svg><use href="#arrow"/></svg></a>
-      </article>
-      <article id="updates">
-        <svg class="pixel" viewBox="0 0 32 32" aria-hidden="true">
-          <path fill="#235582" d="M3 6h26v2h2v15h-2v2H14v2h-2v2H7v-4H3v-2H1V8h2z"/>
-          <path fill="#68b7f4" d="M3 8h26v15H13v2h-2v2H9v-4H3z"/>
-          <path fill="#fff" d="M6 14h4v3H6zM14 14h4v3h-4zM22 14h4v3h-4z"/>
-          <path fill="#ea7553" d="M24 1h6v2h2v6h-2v2h-6V9h-2V3h2z"/>
-          <path fill="#fff" d="M25 3h2v2h-2z"/>
-        </svg>
-        <h2>Канал с обновлениями</h2>
-        <p>В <a href="https://t.me/PayTalonQR" target="_blank" rel="noopener noreferrer">@PayTalonQR</a> я публикую новости PayTalon, рассказываю, что изменилось в новых версиях и какие ошибки исправил.</p>
-        <p>Обновления входят в стоимость исходного кода. Чтобы получить новую или предыдущую версию, напишите <a href="https://t.me/jaims" target="_blank" rel="noopener noreferrer">@jaims</a>.</p>
-        <a class="text-link" href="https://t.me/PayTalonQR" target="_blank" rel="noopener noreferrer">Читать канал в Telegram <svg><use href="#arrow"/></svg></a>
-      </article>
-    </section>
-
-    <section id="price" class="wrap block split">
-      <div>
-        <h2>Стоимость<br>PayTalon</h2>
-        <p>Каждую позицию можно купить отдельно. Если софт уже есть, выберите только список серверов или установку.</p>
-        <p>Отметьте нужные позиции. В Telegram откроется черновик заказа с итоговой суммой.</p>
-        <div class="presets" role="group" aria-label="Быстрый выбор" hidden>
-          <button type="button" data-items="servers">Только список серверов <b>75 $</b></button>
-          <button type="button" data-items="software servers setup">Софт, список и установка <b>290 $</b></button>
-        </div>
-      </div>
-      <form class="pricing" aria-label="Выбор позиций">
-        <label class="price-row">
-          <input type="checkbox" name="software" value="200" checked>
-          <span><strong>Исходный код PayTalon</strong><small>Ловец, личный кабинет, Telegram-бот и обновления.</small></span>
-          <b>200 $</b>
-        </label>
-        <label class="price-row">
-          <input type="checkbox" name="servers" value="75">
-          <span><strong>Информация о серверах</strong><small>Список провайдеров и результаты замеров. Аренду оплачиваете провайдеру отдельно.</small></span>
-          <b>75 $</b>
-        </label>
-        <label class="price-row">
-          <input type="checkbox" name="setup" value="15">
-          <span><strong>Установка на сервер</strong><small>Установлю вашу копию PayTalon на арендованный вами сервер.</small></span>
-          <b>15 $</b>
-        </label>
-        <label class="price-row">
-          <input type="checkbox" name="materials" value="100">
-          <span><strong>Пакет технических материалов</strong><small>Результаты 12 месяцев наблюдений и рекомендации по работе с ловцом.</small></span>
-          <b>100 $</b>
-        </label>
-        <div class="total">Итого <output aria-live="polite">200 $</output></div>
-        <a class="button solid" id="purchase" href="https://t.me/jaims" target="_blank" rel="noopener noreferrer"><svg><use href="#plane"/></svg><span>Написать в Telegram</span></a>
-        <noscript>Для расчёта стоимости включите JavaScript или отправьте список позиций в Telegram.</noscript>
-      </form>
-    </section>
-
-    <section class="wrap block split" id="faq">
-      <div>
-        <h2>Частые<br>вопросы</h2>
-        <a class="text-link" href="https://t.me/jaims" target="_blank" rel="noopener noreferrer">Задать вопрос @jaims <svg><use href="#arrow"/></svg></a>
-      </div>
-      <div class="questions">
-        <h3>Покупка и запуск</h3>
-        <details>
-          <summary>Что входит в стоимость ловца для CryptoBot за 200 $?</summary>
-          <p>Вы получите архив с исходным кодом PayTalon. В комплект входит собственный сайт с личным кабинетом и Telegram-бот. Обновления включены. Установку, список серверов, материалы и AutoPay можно заказать отдельно.</p>
-        </details>
-        <details>
-          <summary>Можно купить только информацию о серверах?</summary>
-          <p>Да, за 75 $. Вы получите список провайдеров с результатами замеров. Софт покупать не нужно. Если сервер у вас уже есть, можно сразу использовать его.</p>
-        </details>
-        <details>
-          <summary>Сколько стоит запуск с вашей помощью?</summary>
-          <p>Если у вас есть сервер, софт и установка вместе стоят 215 $. Если нужен ещё и список провайдеров, получится 290 $. Сам сервер арендуете и оплачиваете отдельно. Если PayTalon уже куплен, можно заказать только установку за 15 $.</p>
-        </details>
-        <details>
-          <summary>Что нужно подготовить к установке?</summary>
-          <p>Нужны арендованный сервер, аккаунт с доступом к P2C в CryptoBot и Telegram для управления. Чтобы обсудить запуск, достаточно написать, есть ли у вас сервер, сколько аккаунтов хотите подключить и нужна ли автооплата.</p>
-        </details>
-        <details>
-          <summary>Как получить обновление после покупки?</summary>
-          <p>Анонсы выходят в <a href="https://t.me/PayTalonQR" target="_blank" rel="noopener noreferrer">@PayTalonQR</a>. Напишите <a href="https://t.me/jaims" target="_blank" rel="noopener noreferrer">@jaims</a> и укажите, какая версия у вас сейчас. Можно запросить и предыдущие версии софта.</p>
-        </details>
-
-        <h3>Ловля заявок в CryptoBot</h3>
-        <details>
-          <summary>Чем ловец P2C-ордеров отличается от ловца чеков в Telegram?</summary>
-          <p>Ловец чеков ищет ссылки на раздачи в чатах. PayTalon работает с платёжными заявками мерчанта в Криптоботе. Вы задаёте диапазон сумм, а бот принимает подходящие ордера и отправляет карточку с суммой, QR-кодом и ссылкой на оплату.</p>
-        </details>
-        <details>
-          <summary>Как настроить автоматический приём P2C-заявок?</summary>
-          <p>В личном кабинете выберите аккаунт и задайте минимальную и максимальную сумму ордера. Добавьте мерчантов, которых нужно пропускать, в «Исключения» и нажмите «Запустить». Новые заявки появятся в кабинете и в Telegram.</p>
-        </details>
-        <details>
-          <summary>Где посмотреть, сколько заявок поймал PayTalon?</summary>
-          <p>Откройте отчёт в личном кабинете или Telegram. Там видно, сколько заявок PayTalon нашёл и взял в работу за день, сколько оплат подтверждено и какую сумму собрал каждый аккаунт.</p>
-        </details>
-        <details>
-          <summary>Как ловить только чеки от 20 000 до 30 000 ₽?</summary>
-          <p>В разделе «Суммы» укажите минимум 20 000 ₽ и максимум 30 000 ₽. Сохраните настройки. PayTalon будет пропускать заявки за пределами этого диапазона.</p>
-        </details>
-        <details>
-          <summary>Можно запустить два аккаунта с разными суммами?</summary>
-          <p>Да, можно подключить несколько аккаунтов. Индивидуальный диапазон имеет приоритет над общим. Измените его в разделе «Суммы» на сайте или в боте. Уже взятые заявки останутся без изменений.</p>
-        </details>
-        <details>
-          <summary>Будет ли ловец работать, если закрыть ноутбук?</summary>
-          <p>Да. После запуска на сервере PayTalon работает круглосуточно, даже если закрыть личный кабинет. Заявки приходят в Telegram. Остановить ловлю можно кнопкой «Пауза».</p>
-        </details>
-        <details>
-          <summary>Что происходит с бюджетом при отмене заявки?</summary>
-          <p>Бюджет считает сумму пойманных заявок. Например, если из 50 000 ₽ вы взяли заявку на 12 500 ₽, останется 37 500 ₽ даже после отмены или возврата. Чтобы начать новый сбор, поставьте ловлю на паузу и завершите открытые заявки.</p>
-        </details>
-
-        <h3>Оплата и AutoPay</h3>
-        <details>
-          <summary>Заявка сама закроется после оплаты в банке?</summary>
-          <p>При ручной оплате проверьте в истории банка, что платёж прошёл, затем подтвердите его в личном кабинете или Telegram. Статус заявки отображается в CryptoBot.</p>
-        </details>
-        <details>
-          <summary>Для ловли нужен отдельный телефон?</summary>
-          <p>При ручной оплате отдельный Android не нужен. Для автооплаты потребуется устройство с банковским приложением и <a href="https://renot.dev/sale/autopay/" target="_blank" rel="noopener noreferrer">PayTalon AutoPay</a>.</p>
-        </details>
-        <details>
-          <summary>При покупке AutoPay доступны сразу все банки?</summary>
-          <p>Вы выбираете нужные банки отдельно. На <a href="https://renot.dev/sale/autopay/#pricing" target="_blank" rel="noopener noreferrer">сайте AutoPay</a> можно отметить несколько банков и сразу увидеть стоимость для своего набора.</p>
-        </details>
-        <details>
-          <summary>У нас уже есть своя автооплата. Можно её подключить?</summary>
-          <p>Напишите <a href="https://t.me/jaims" target="_blank" rel="noopener noreferrer">@jaims</a>, чем вы пользуетесь и как сейчас обрабатываете заявки. Интеграцию согласуем до покупки и рассчитаем отдельно от установки.</p>
-        </details>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 </body>
 </html>

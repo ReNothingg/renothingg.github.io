@@ -1,323 +1,458 @@
-// The landscape is painted once. Only the water and sprites move.
+"use strict";
+
 (() => {
-  const view = document.querySelector('#lake');
-  const W = view.width, H = view.height, water = 130;
-  const layer = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    return canvas.getContext('2d');
-  };
-  const backdrop = layer(), bank = layer(), boat = layer(), screen = view.getContext('2d');
-  const { round, floor, abs, sin, cos, sqrt, min, max } = Math;
-  let c, seed;
-  const random = n => (seed = seed * 16807 % 2147483647) / 2147483647 * n;
-  const pick = colors => colors[floor(random(colors.length))];
-  const ink = '#101d25', white = '#fff', mint = '#5defbc', pink = '#ff9c98';
+  const canvas = document.getElementById("lake");
+  const theme = matchMedia("(prefers-color-scheme: dark)");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const W = 80,
+    SURFACE = 54,
+    FPS = 24,
+    VIEW = 66,
+    CX = 40,
+    CY = 47,
+    BOAT_Y = 47;
 
-  function rect(x,y,w,h,color) {
-    c.fillStyle = color;
-    c.fillRect(round(x), round(y), round(w), round(h));
+  const CAT = [
+    ".k..........k.",
+    ".kk........kk.",
+    ".kak......kak.",
+    ".kkkkkkkkkkkk.",
+    "kkkkkkkkkkkkkk",
+    "kkkkkkkkkkkkkk",
+    "kkkkkkkkkkkkkk",
+    "kkkkkkppkkkkkk",
+    "kkkkkkkkkkkkkk",
+    ".kkkkkkkkkkkk.",
+    "..kkkkkkkkkk..",
+    ".kkkkkkkkkkkk.",
+    "kkkkkkkkkkkkkk",
+  ];
+  const BOAT = [
+    "k" + ".".repeat(28) + "k",
+    "k".repeat(30),
+    ".k" + "a".repeat(26) + "k.",
+    "..k" + "k".repeat(24) + "k..",
+    "...k" + "k".repeat(22) + "k...",
+    "....." + "k".repeat(20) + ".....",
+    "......." + "k".repeat(16) + ".......",
+  ];
+  const FISH = [
+    "w.wwwww",
+    ".wwggkw",
+    ".wwwwww",
+    "w.wggww",
+    "..wwwww",
+    "..w.w.w",
+  ];
+  const NOTE = ["wwwww", "wgggw", "wwwww", "wggww", "wwwww", "w.w.w"];
+  const CLOUD_A = ["...lll.....", ".lllllll...", "lllllllllll"];
+  const CLOUD_B = ["..lll...", ".llllll.", "llllllll"];
+  const MOON = [".kkk.", "kk...", "k....", "kk...", ".kkk."];
+  const STARS = [
+    [10, 17],
+    [15, 26],
+    [27, 16],
+    [36, 23],
+    [47, 18],
+    [70, 28],
+    [55, 31],
+    [9, 36],
+    [62, 15],
+    [41, 33],
+    [22, 30],
+    [72, 20],
+  ];
+  const TAIL = [
+    [
+      [0, 0],
+      [-1, 0],
+      [-2, -1],
+      [-3, -2],
+      [-3, -3],
+      [-2, -4],
+    ],
+    [
+      [0, 0],
+      [-1, 0],
+      [-2, -1],
+      [-3, -2],
+      [-4, -3],
+      [-4, -4],
+    ],
+    [
+      [0, 0],
+      [-1, -1],
+      [-2, -2],
+      [-2, -3],
+      [-1, -4],
+      [-1, -5],
+    ],
+  ];
+
+  function rand(min, max) {
+    return min + Math.random() * (max - min);
   }
-  function line(x,y,xx,yy,color,size=1) {
-    const n = max(1,abs(xx-x),abs(yy-y));
-    for (let i=0; i<=n; i++) rect(x+(xx-x)*i/n,y+(yy-y)*i/n,size,size,color);
+
+  function palette() {
+    const dark = theme.matches;
+    return {
+      dark,
+      k: cssVar("--fg"),
+      e: cssVar("--bg"),
+      w: dark ? "#ececec" : "#ffffff",
+      g: cssVar("--fg-3"),
+      a: cssVar("--accent"),
+      r: cssVar("--danger"),
+      p: cssVar("--pink"),
+      l: cssVar("--line-strong"),
+      water: cssVar("--accent-soft"),
+    };
   }
-  function oval(x,y,w,h,color) {
-    for(let i=-h; i<=h; i++) {
-      const r = round(w * sqrt(1 - i*i/((h+.35)**2)));
-      rect(x-r,y+i,r*2+1,1,color);
+
+  const ctx = canvas.getContext("2d");
+  const fishTop = 59, fishSpan = 13;
+  let colors = palette();
+  let frame = 0, lastDraw = 0;
+  let s = 1,
+    ox = 0,
+    oy = 0;
+  const started = performance.now();
+  const fish = [0, 1, 2].map((i) => ({
+    x: 16 + 22 * i,
+    y: fishTop + Math.round((i * fishSpan) / 2),
+    speed: rand(3, 6) * (i % 2 ? -1 : 1),
+    phase: rand(0, 6),
+  }));
+  const bubbles = [];
+  const timers = { blink: 3, nibble: 6, thought: 1 };
+  let blinkUntil = 0,
+    nibbleAt = -10,
+    thoughtAt = -10;
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width * dpr));
+    const height = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
     }
-  }
-  function gradient(y,h,...colors) {
-    const g = c.createLinearGradient(0,y,0,y+h);
-    colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));
-    rect(0,y,W,h,g);
+    const fit = Math.max(width, height) / VIEW;
+    s = Math.max(1, Math.ceil(fit));
+    ox = Math.floor(width / 2 - CX * s);
+    oy = Math.floor(height / 2 - CY * s);
   }
 
-  function cloud(x,y,r) {
-    const shade = '#cff1ed', lit = '#fff';
-    for(let i=0; i<10; i++) {
-      const dx = random(2)-1;
-      const k = round((1-abs(dx)*.8)*r*(.15+random(.32)));
-      oval(x+dx*r,y,k+2,k,shade);
-      oval(x+dx*r-1,y-2,k+1,k,lit);
+  function px(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(ox + x * s, oy + y * s, s, s);
+  }
+
+  function sprite(rows, x, y, flip = false, alpha = 1) {
+    ctx.globalAlpha = alpha;
+    for (let row = 0; row < rows.length; row++) {
+      const line = rows[row];
+      for (let col = 0; col < line.length; col++) {
+        const key = line[flip ? line.length - 1 - col : col];
+        if (key !== ".") px(x + col, y + row, colors[key]);
+      }
     }
-    rect(x-r-4,y-2,r*2+10,3,lit);
+    ctx.globalAlpha = 1;
   }
 
-  function ridge(points,base,shade,snow) {
-    let drift=0;
-    for(let i=1;i<points.length;i++){
-      const [x0,y0]=points[i-1], [x1,y1]=points[i];
-      for(let x=x0; x<x1; x++) {
-        drift = .82*drift + random(2)-1;
-        const y=round(y0+(y1-y0)*(x-x0)/(x1-x0)+drift);
-        const light = y1>y0;
-        rect(x,y,1,water-y+1,base);
-        if (light) {
-          const len = round((1-(x-x0)/(x1-x0))*(y1-y0)) + random(3);
-          line(x,y,x-len*.5,y+len,shade,2);
-        }
-        if(snow && y<84+sin(x*.5)*3+sin(x*.9)*2) {
-          const length = max(1,round((85-y+sin(x*.37)*4)*.68));
-          line(x,y,x-length*.7,y+length,light?snow:white,2);
-        }
+  function line(x0, y0, x1, y1, color) {
+    x0 = Math.round(x0);
+    y0 = Math.round(y0);
+    x1 = Math.round(x1);
+    y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0),
+      dy = -Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1,
+      sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      px(x0, y0, color);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) {
+        err += dy;
+        x0 += sx;
+      }
+      if (e2 <= dx) {
+        err += dx;
+        y0 += sy;
       }
     }
   }
 
-  function pine(x,y,h,color,light) {
-    rect(x,y-h,1,h,color);
-    for(let j=2;j<h*.92;j++) {
-      const r = floor((j/h*.15*h+1)*(.5+random(.4)+.24*sin(j*27/h)));
-      rect(x-r,y-h+j,r*2+1,1,color);
-      if(light && random(1)>.34) rect(x-r,y-h+j,1+random(r*.8),1,light);
+  function curve(x0, y0, cx, cy, x1, y1, color) {
+    let px0 = null,
+      py0 = null;
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24,
+        u = 1 - t;
+      const x = Math.round(u * u * x0 + 2 * u * t * cx + t * t * x1);
+      const y = Math.round(u * u * y0 + 2 * u * t * cy + t * t * y1);
+      if (x !== px0 || y !== py0) px(x, y, color);
+      px0 = x;
+      py0 = y;
     }
   }
 
-  function forest(x1,x2,base,height,color,light) {
-    for (let x=x1; x<x2;x++) {
-      const f = (x-x1)/(x2-x1);
-      const h = max(0,round(height(f)+sin(x*.21)*1.5+random(1.7)));
-      rect(x, base-h, 1,h+1,color);
-      if(h>1 && random(1)>.4) pine(x,base-h+3,round(3+min(h*1.6,15)*random(1)),color,light);
-    }
-    rect(x1,base+1,x2-x1,1,light||color);
+  function surface(x, t) {
+    return (
+      SURFACE +
+      Math.round(
+        (Math.sin(x * 0.32 + t * 1.9) * 0.55 +
+          Math.sin(x * 0.11 - t * 1.1) * 0.6),
+      )
+    );
   }
 
-  function shore(x,y,d) {
-    c.save();
-    c.translate(x,y);
-    c.scale(d,1);
-    const colors = ['#125555','#19776a','#309e7c','#6cc789','#b5dd79'];
-    const [deep,mid,green,lit,leaf]=colors;
-    for(let i=0;i<80;i++) rect(i,12+i*.41,1,55,deep);
-    for(let i=0; i<72; i++) {
-      const x=random(65), y=round(11+x*.38+random(7));
-      const r = round(3+random(9));
-      oval(x,y,r,r,deep);
-      oval(x-2,y-2,r,r-2,mid);
-      rect(x-r,y-r,r,2,green);
+  function drawSky(t) {
+    if (colors.dark) {
+      STARS.forEach(([x, y], i) => {
+        const on = Math.sin(t * (0.8 + (i % 5) * 0.37) + i * 1.7);
+        if (on > -0.35) {
+          ctx.globalAlpha = on > 0.6 ? 0.9 : 0.45;
+          px(x, y, i % 4 === 0 ? colors.a : colors.g);
+        }
+      });
+      ctx.globalAlpha = 1;
+      sprite(MOON, 64, 17, false, 0.9);
     }
-    function grass(x,y,h) {
-      for(let i=0;i<9;i++){
-        const dx = random(h*1.35)-h*.6;
-        const dy = -h+random(h*.7);
-        line(x,y,x+dx,y+dy,pick([deep,mid,green]),2);
-        line(x+dx*.6,y+dy*.6,x+dx,y+dy,pick([green,lit,leaf]));
-      }
-    }
-    for(let i=0;i<26;i++){
-      const x=random(51);
-      grass(x,7+x*.44,6+random(16));
-    }
-    for(let i=0;i<8;i++){
-      const x=round(random(38)), y=round(4+x*.4), dx=round(random(11)-5), dy=round(16+random(16));
-      line(x,y,x+dx,y-dy,mid);
-      rect(x+dx-1,y-dy-4,2,7,'#91554a');
-      rect(x+dx-1,y-dy-4,1,5,'#f5984d');
-    }
-    for(let i=0;i<52;i++){
-      const x=random(60), y=round(8+x*.42+random(10));
-      oval(x,y,4,3,deep);
-      oval(x,y-2,3,2,pick([mid,green]));
-      rect(x,y-4,3,1,lit);
-      if(random(1)>.66) rect(x+2,y-5,2,2,pick([pink,white,'#ffde82']));
-    }
-    c.restore();
+    const drift = (22 + t * 1.6) % 110;
+    const base = colors.dark ? 0.5 : 1;
+    const a = Math.round(84 - drift),
+      b = Math.round(84 - ((drift + 58) % 110));
+    sprite(CLOUD_A, a, 17, false, base);
+    sprite(CLOUD_B, b, 27, false, base);
   }
 
-  function landscape() {
-    seed=971;
-    c=backdrop;
-    gradient(0,water,'#f8fffe','#c9f5f4','#fff8dc');
-    const sun = '#ffda83';
-    const glow = c.createRadialGradient(350,73,11,350,73,56);
-    glow.addColorStop(0,'#fff4bb');
-    glow.addColorStop(1,'#ffeeaa00');
-    rect(283,12,135,118,glow);
-    oval(350,73,15,15,sun);
-    [[218,75,14],[262,43,11],[390,54,23],[336,88,16],[205,57,9],[45,101,17],[437,79,24],[253,97,18]].forEach(([x,y,r])=>{
-      c.save();
-      c.beginPath(); c.rect(0,0,W,y+1); c.clip();
-      cloud(x,y,r);
-      c.restore();
-      rect(x-r+4,y+2,r,1,white);
+  function underwater(t, draw) {
+    ctx.save();
+    ctx.beginPath();
+    for (let x = 0; x < W; x++) {
+      const top = surface(x, t) + 1;
+      ctx.rect(ox + x * s, oy + top * s, s, canvas.height);
+    }
+    ctx.clip();
+    draw();
+    ctx.restore();
+  }
+
+  function drawWater(t) {
+    ctx.fillStyle = colors.water;
+    for (let x = 0; x < W; x++) {
+      const top = surface(x, t) + 1;
+      ctx.fillRect(ox + x * s, oy + top * s, s, canvas.height);
+    }
+    ctx.globalAlpha = 0.55;
+    const glints = [
+      [8, 60, 3, 2.2],
+      [38, 64, 4, -1.6],
+      [58, 71, 3, 1.3],
+      [20, 75, 2, -2.4],
+    ];
+    glints.forEach(([x0, y, len, v]) => {
+      const x = Math.round((((x0 + t * v) % 96) + 96) % 96) - 8;
+      for (let i = 0; i < len; i++) px(x + i, y, colors.a);
     });
-    ridge([[0,94],[113,118],[193,109],[241,77],[257,89],[270,83],[301,106],[318,92],[342,106],[380,83],[440,96]],
-      '#c1e9e9','#a8dcdf','#def9f8');
-    ridge([[143,126],[198,96],[209,101],[232,88],[250,99],[266,95],[320,124],[353,101],[364,104],[402,69],[419,83],[437,74],[442,77]],
-      '#a1dbdc','#84cad2','#d1f6fb');
-    ridge([[0,100],[102,129],[190,120],[230,102],[237,106],[244,101],[280,118],[298,111],[318,124],[374,108],[382,94],[390,99],[440,82]],
-      '#87ceca','#65b7bb');
-    forest(0,W,129,f=>5+sin(f*27)*3,'#66b9ad');
-    forest(0,276,131,f=>15*(1-f)+3*sin(f*16),'#4ba496');
-    forest(350,W,131,f=>16*f+3*sin(f*7),'#38988e','#53ad96');
-    forest(375,W,133,f=>18*f,'#217a76','#3a9a82');
-    pine(435,132,67,'#155859','#237976');
-    pine(425,133,48,'#166365','#268478');
-    pine(414,133,32,'#18716a','#288976');
-    forest(0,70,133,f=>23*(1-f),'#247e75');
-    for (const [x,h] of [[4,53],[13,38],[22,31],[34,21]]) pine(x,133,h,'#206462','#288577');
-    rect(0,132,W,2,"#78c9ba");
-    gradient(water+4,H-water-4,'#a0e8db','#50c5c2','#c9f9e8');
-    c.globalAlpha=.22;
-    for(let i=0;i<31;i++) c.drawImage(c.canvas,0,133-i,W,1,round(sin(i)*3),134+i,W,1);
-    for(let i=0;i<520;i++){
-      c.globalAlpha=random(.58);
-      rect(random(W),134+random(63),random(12)+1,1,pick([white,'#ceffff','#03a9b0','#258e9d']));
-    }
-    for(let i=0;i<72;i++){
-      c.globalAlpha=random(.72);
-      rect(339+random(23),134+random(36),random(10)+1,1,'#fffac6');
-    }
-    c.globalAlpha=1;
-    c=bank;
-    c.clearRect(0,0,W,H);
-    shore(W,154,-1);
-    shore(0,157,1);
+    ctx.globalAlpha = 1;
   }
 
-  function fishing(t) {
-    const bob = round(1.3*sin(1.8*t));
-    c=boat;
-    c.clearRect(0,0,W,H);
-    c.save();
-    c.translate(300,144+bob);
-    const fur='#24323c', rim='#43525a';
-    // Tail and paws
-    for(const [color,w] of [[ink,7],[fur,3]]) {
-      const sway=round(sin(t*1.6)*2);
-      line(-16,-9,-24,-10,color,w);
-      line(-24,-10,-29,-17,color,w);
-      line(-29,-17,-27+sway,-23,color,w);
-      line(-27+sway,-23,-24+sway,-24,color,w);
-    }
-    oval(0,-11,16,15,ink);
-    oval(0,-12,14,13,fur);
-    oval(4,-9,8,7,'#e1eddf');
-    // Scarf
-    const flutter=sin(t*3);
-    line(-12,-19,-22,-21+flutter,ink,6);
-    line(-22,-21+flutter,-26,-19+2*flutter,ink,6);
-    line(-12,-17,-22,-19+flutter,mint,3);
-    line(-22,-19+flutter,-25,-17+2*flutter,'#23bc91',3);
-    rect(-15,-21,31,8,ink);
-    rect(-14,-19,29,4,'#1ea983');
-    rect(-11,-19,25,2,mint);
-    rect(-9,-16,10,1,mint);
-    // Ears
-    for(let i=0;i<13;i++){
-      rect(-17,-48+i,i+3,1,ink);
-      rect(15-i,-48+i,i+3,1,ink);
-      if(i>=5 && i<=10){
-        rect(-14,-48+i,i-4,1,pink);
-        rect(19-i,-48+i,i-4,1,pink);
+  function drawCrest(t) {
+    for (let x = 0; x < W; x++) px(x, surface(x, t), colors.a);
+  }
+
+  function drawFish(t, dt) {
+    for (const f of fish) {
+      f.x += f.speed * dt;
+      if (f.speed > 0 && f.x > 88) {
+        f.x = -10;
+        f.y = Math.round(rand(fishTop, fishTop + fishSpan));
       }
-    }
-    // Pixel face
-    for (const [y,w,h] of [[-40,12,23],[-39,16,21],[-37,18,17],[-34,19,11]]) rect(-w,y,w*2+1,h,ink);
-    rect(-14,-37,29,16,fur); rect(-16,-35,33,12,fur); rect(-17,-32,35,6,fur);
-    rect(-11,-38,22,1,rim); rect(-15,-36,6,1,rim); rect(-17,-33,2,4,rim);
-    rect(-16,-46,1,8,rim); rect(16,-46,1,8,rim);
-    rect(-11,-22,24,3,fur);
-    const blink=t%4.5>4.28;
-    for(const x of [-9,9]) {
-      if(blink) rect(x,-28,5,1,white);
-      else {
-        rect(x,-32,5,6,white);
-        rect(x+2,-31,3,4,ink);
-        rect(x+2,-31,1,1,white);
+      if (f.speed < 0 && f.x < -10) {
+        f.x = 88;
+        f.y = Math.round(rand(fishTop, fishTop + fishSpan));
       }
-      rect(x-1,-25,4,2,pink);
+      const y = Math.round(f.y + Math.sin(t * 2 + f.phase) * 1.2);
+      sprite(FISH, Math.round(f.x), y, f.speed < 0, 0.92);
+      if (Math.random() < dt * 0.35)
+        bubbles.push({
+          x: Math.round(f.x + (f.speed > 0 ? 6 : 0)),
+          y: y - 1,
+          born: t,
+        });
     }
-    rect(1,-27,3,1,pink); rect(2,-26,1,1,pink);
-    rect(0,-24,2,1,white); rect(3,-24,2,1,white); rect(2,-25,1,1,white);
-    // Rod and reel
-    line(11,-5,40,-46,ink,3); line(14,-8,40,-45,'#cb7752');
-    line(40,-46,48,-51,ink,2); line(48,-51,57,-52,ink,2);
-    line(57,-52,62,-49,ink,2);
-    line(23,-22,25,-20,'#ffc471',2);
-    oval(19,-10,4,4,ink); oval(19,-10,2,2,'#acbac1'); rect(19,-10,2,2,ink);
-    for(const [x,y] of [[11,-9],[17,-16]]){
-      oval(x,y,4,4,ink); oval(x,y-1,3,2,fur); rect(x-1,y-3,3,1,rim);
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      const y = Math.round(b.y - (t - b.born) * 6);
+      if (y <= surface(b.x, t)) {
+        bubbles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = 0.8;
+      px(b.x + Math.round(Math.sin((t - b.born) * 6)), y, colors.w);
+      ctx.globalAlpha = 1;
     }
-    // Boat
-    for(const [y,w,h,color] of [
-      [-7,40,4,ink],[-3,38,3,ink],[0,36,3,ink],[3,33,2,ink],[5,30,2,ink],[7,26,2,ink],
-      [-5,38,2,'#ffd696'],[-3,36,1,'#c3744f'],[-1,34,2,'#e99c64'],[1,32,1,'#bc6749'],[3,29,2,'#944331'],[5,25,1,'#893e31']
-    ]) rect(-w,y,w*2+1,h,color);
-    for (const x of [-28,-17,13,26]) {
-      rect(x,-1,2,2,'#723833'); rect(x-3,3,3,1,'#cc7851');
-    }
-    rect(-22,-1,1,2,'#91442f'); rect(6,3,1,2,'#723833');
-    rect(-34,-5,11,1,'#fff6bb'); rect(-8,-5,29,1,'#fff6bb');
-    c.restore();
-    c=screen;
-    c.drawImage(boat.canvas,0,0);
-    c.globalAlpha=.27;
-    for(let y=0;y<23;y++){
-      c.drawImage(boat.canvas,250,151+bob-y,100,1,250+round(sin(y*2+t*3)*(1+y*.22)),153+bob+y,100,1);
-    }
-    c.globalAlpha=1;
-    const dip=round(sin(2.2*t+1));
-    for(let i=0;i<=56;i++) rect(362+13*(1-(1-i/56)**2),95+i+bob*(1-i/56)+dip*i/56,1,1,ink);
-    rect(375,146+dip,1,9,ink);
-    oval(375,152+dip,3,4,ink); oval(375,152+dip,2,3,white);
-    rect(373,151+dip,5,2,'#fa5143'); rect(374,149+dip,3,2,'#ff8356');
-    rect(374,148+dip,3,1,ink);
-    for(const [x,y,w] of [[375,156+dip,9],[300,153+bob,34]]) {
-      for(const d of [-1,1]){
-        rect(x+d*(w+sin(t*3))-5,y,9,1,white);
-        rect(x+d*(w+cos(t*3)*2)-4,y+2,6,1,'#b4fff5');
-        rect(x+d*(w-5)-3,y+4,7,1,'#ecffff');
+  }
+
+  function eyes(x, y, kind, look) {
+    const at = [
+      [x + 3, y + 5],
+      [x + 9, y + 5],
+    ];
+    for (const [ex, ey] of at) {
+      if (kind === "closed") {
+        px(ex, ey + 1, colors.e);
+        px(ex + 1, ey + 1, colors.e);
+      } else {
+        px(ex, ey, colors.e);
+        px(ex + 1, ey, colors.e);
+        px(ex, ey + 1, colors.e);
+        px(ex + 1, ey + 1, colors.e);
+        if (kind !== "wide") px(ex + (look > 0 ? 1 : 0), ey + 1, colors.k);
       }
     }
   }
 
-  function paint(t) {
-    c=screen;
-    c.drawImage(backdrop.canvas,0,0);
-    const light='#418a8d';
-    for(const [x,y,s] of [[224,53,3],[236,47,4],[252,56,2],[378,67,3],[386,65,2]]){
-      const offset=round(4*sin(.32*t+x));
-      for(const d of [-1,1]){
-        const end=y-2-round(s*.32*sin(t*2+x));
-        line(x+offset,y,x+offset+s*d,end,light);
-        rect(x+offset+s*d+min(d,0),end,2,1,light);
-      }
+  function drawCat(t, cx, cy, expression, look) {
+    const tail =
+      TAIL[[0, 1, 0, 2][Math.floor(t * 2.6) % 4]];
+    for (const [dx, dy] of tail) px(cx + dx, cy + 11 + dy, colors.k);
+    sprite(CAT, cx, cy);
+    if (expression === "wide") {
+      px(cx + 1, cy - 1, colors.k);
+      px(cx + 12, cy - 1, colors.k);
     }
-    for(let i=0; i<70;i++){
-      const x=(i*127)%W, y=135+i*31%49;
-      c.globalAlpha=.5+.4*sin(i+2*t);
-      rect(x+6*sin(i+t),y,i%8+3,1,white);
-    }
-    c.globalAlpha=1;
-    fishing(t);
-    for (const [x,y] of [[251,126],[353,125],[246,149],[398,143],[280,162],[234,159],[362,165],[269,88],[403,112],[327,72]]){
-      const n=round(1+sin(t*2+x));
-      rect(x-n,y,n*2+1,1,white); rect(x,y-n,n?1:0,n*2+1,white);
-    }
-    c.drawImage(bank.canvas,0,0);
+    eyes(cx, cy, expression, look);
+    ctx.globalAlpha = 0.85;
+    px(cx - 2, cy + 7, colors.g);
+    px(cx - 1, cy + 8, colors.g);
+    px(cx + 15, cy + 7, colors.g);
+    px(cx + 14, cy + 8, colors.g);
+    ctx.globalAlpha = 1;
   }
 
-  let raf, visible=false, last=0;
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  function frame(now) {
-    if(now-last>70) {
-      paint(now/1000);
-      last=now;
+  function drawThought(t, cx, cy) {
+    const age = t - thoughtAt;
+    if (age < 0 || age > 2.6) return;
+    const grow = Math.min(1, age / 0.3);
+    px(cx + 14, cy - 1, colors.g);
+    if (grow > 0.4) {
+      px(cx + 16, cy - 3, colors.g);
+      px(cx + 17, cy - 3, colors.g);
+      px(cx + 16, cy - 4, colors.g);
+      px(cx + 17, cy - 4, colors.g);
     }
-    raf=requestAnimationFrame(frame);
+    if (grow < 1) return;
+    const bx = cx + 17,
+      by = cy - 15;
+    ctx.fillStyle = colors.e;
+    ctx.fillRect(ox + (bx + 1) * s, oy + (by + 1) * s, 11 * s, 9 * s);
+    for (let i = 1; i < 12; i++) {
+      px(bx + i, by, colors.g);
+      px(bx + i, by + 10, colors.g);
+    }
+    for (let i = 1; i < 10; i++) {
+      px(bx, by + i, colors.g);
+      px(bx + 12, by + i, colors.g);
+    }
+    sprite(NOTE, bx + 4, by + 2 + Math.round(Math.sin(t * 5) * 0.5));
   }
-  function update() {
-    cancelAnimationFrame(raf);
-    if(!reduce.matches && visible && !document.hidden) raf=requestAnimationFrame(frame);
+
+  function drawRodAndLine(t, cx, cy, bob) {
+    let tipX = 58,
+      tipY = 30 + bob;
+    let by = surface(63, t) - 1;
+    const nibble = t - nibbleAt;
+    if (nibble >= 0 && nibble < 1.1) {
+      const dip = nibble < 0.25 || (nibble > 0.5 && nibble < 0.7) ? 1 : 0;
+      by += dip;
+      tipY += dip;
+      const r = Math.floor(nibble * 6);
+      ctx.globalAlpha = 1 - nibble / 1.1;
+      if (r > 1) {
+        px(63 - r, surface(63 - r, t), colors.w);
+        px(65 + r, surface(65 + r, t), colors.w);
+      }
+      ctx.globalAlpha = 1;
+    }
+    line(cx + 12, cy + 10, tipX, tipY, colors.k);
+    const slack = 4;
+    curve(
+      tipX,
+      tipY,
+      tipX + 4,
+      (tipY + by) / 2 + slack,
+      64,
+      by - 2,
+      colors.g,
+    );
+    px(63, by - 1, colors.r);
+    px(64, by - 2, colors.r);
+    px(64, by - 1, colors.r);
+    px(65, by - 1, colors.r);
+    px(63, by, colors.k);
+    px(64, by, colors.k);
+    px(65, by, colors.k);
   }
-  landscape();
-  paint(0);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; update();}).observe(view);
-  reduce.addEventListener('change',update);
-  document.addEventListener('visibilitychange',update);
+
+  function draw(now) {
+    const t = reduce.matches ? 0 : (now - started) / 1000;
+    const dt = reduce.matches ? 0 : Math.min(0.1, (now - (lastDraw || now)) / 1000);
+    lastDraw = now;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const bob = surface(27, t) - SURFACE;
+    const x = 20, y = BOAT_Y - 12 + bob;
+    if (t > timers.blink) {
+      blinkUntil = t + 0.14;
+      timers.blink = t + rand(2.4, 5.2);
+    }
+    if (t > timers.nibble) {
+      nibbleAt = t;
+      timers.nibble = t + rand(7, 14);
+    }
+    if (t > timers.thought) {
+      thoughtAt = t;
+      timers.thought = t + rand(13, 22);
+    }
+    let expression = "open";
+    if (!reduce.matches && t < blinkUntil) expression = "closed";
+    if (t >= nibbleAt && t - nibbleAt < 1.1) expression = "wide";
+
+    drawSky(t);
+    drawWater(t);
+    underwater(t, () => drawFish(t, dt));
+    drawCat(t, x, y, expression, 1);
+    sprite(BOAT, 12, BOAT_Y + bob);
+    drawCrest(t);
+    drawRodAndLine(t, x, y, bob);
+    drawThought(t, x, y);
+  }
+
+  let visible = false;
+  function loop(now) {
+    if (now - lastDraw >= 1000 / FPS) draw(now);
+    frame = requestAnimationFrame(loop);
+  }
+  function refresh() {
+    cancelAnimationFrame(frame);
+    colors = palette();
+    resize();
+    draw(performance.now());
+    if (visible && !document.hidden && !reduce.matches) frame = requestAnimationFrame(loop);
+  }
+  refresh();
+  new ResizeObserver(refresh).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    refresh();
+  }).observe(canvas);
+  theme.addEventListener("change", refresh);
+  reduce.addEventListener("change", refresh);
+  document.addEventListener("visibilitychange", refresh);
 })();
