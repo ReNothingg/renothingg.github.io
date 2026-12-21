@@ -1,4 +1,4 @@
-// The landscape is painted once per theme. Only the water and sprites move.
+// The landscape is painted once. Only the water and sprites move.
 (() => {
   const view = document.querySelector('#lake');
   const W = view.width, H = view.height, water = 130;
@@ -10,10 +10,9 @@
   };
   const backdrop = layer(), bank = layer(), boat = layer(), screen = view.getContext('2d');
   const { round, floor, abs, sin, cos, sqrt, min, max } = Math;
-  let c, night, seed;
+  let c, seed;
   const random = n => (seed = seed * 16807 % 2147483647) / 2147483647 * n;
   const pick = colors => colors[floor(random(colors.length))];
-  const tone = (day, dark) => night ? dark : day;
   const ink = '#101d25', white = '#fff', mint = '#5defbc', pink = '#ff9c98';
 
   function rect(x,y,w,h,color) {
@@ -37,7 +36,7 @@
   }
 
   function cloud(x,y,r) {
-    const shade = tone('#cff1ed','#385571'), lit = tone('#fff','#63849a');
+    const shade = '#cff1ed', lit = '#fff';
     for(let i=0; i<10; i++) {
       const dx = random(2)-1;
       const k = round((1-abs(dx)*.8)*r*(.15+random(.32)));
@@ -91,7 +90,7 @@
     c.save();
     c.translate(x,y);
     c.scale(d,1);
-    const colors = tone(['#125555','#19776a','#309e7c','#6cc789','#b5dd79'],['#081a2b','#0e3041','#12505d','#247376','#509e90']);
+    const colors = ['#125555','#19776a','#309e7c','#6cc789','#b5dd79'];
     const [deep,mid,green,lit,leaf]=colors;
     for(let i=0;i<80;i++) rect(i,12+i*.41,1,55,deep);
     for(let i=0; i<72; i++) {
@@ -116,8 +115,8 @@
     for(let i=0;i<8;i++){
       const x=round(random(38)), y=round(4+x*.4), dx=round(random(11)-5), dy=round(16+random(16));
       line(x,y,x+dx,y-dy,mid);
-      rect(x+dx-1,y-dy-4,2,7,tone('#91554a','#653c51'));
-      rect(x+dx-1,y-dy-4,1,5,tone('#f5984d','#e88d77'));
+      rect(x+dx-1,y-dy-4,2,7,'#91554a');
+      rect(x+dx-1,y-dy-4,1,5,'#f5984d');
     }
     for(let i=0;i<52;i++){
       const x=random(60), y=round(8+x*.42+random(10));
@@ -132,48 +131,46 @@
   function landscape() {
     seed=971;
     c=backdrop;
-    gradient(0,water,...tone(['#f8fffe','#c9f5f4','#fff8dc'],['#0b1821','#173451','#795875']));
-    const sun = tone('#ffda83','#fff0bb');
+    gradient(0,water,'#f8fffe','#c9f5f4','#fff8dc');
+    const sun = '#ffda83';
     const glow = c.createRadialGradient(350,73,11,350,73,56);
-    glow.addColorStop(0,tone('#fff4bb','#edc6a73d'));
+    glow.addColorStop(0,'#fff4bb');
     glow.addColorStop(1,'#ffeeaa00');
     rect(283,12,135,118,glow);
     oval(350,73,15,15,sun);
-    if(night) oval(344,68,14,14,'#263a59');
     [[218,75,14],[262,43,11],[390,54,23],[336,88,16],[205,57,9],[45,101,17],[437,79,24],[253,97,18]].forEach(([x,y,r])=>{
       c.save();
       c.beginPath(); c.rect(0,0,W,y+1); c.clip();
       cloud(x,y,r);
       c.restore();
-      rect(x-r+4,y+2,r,1,tone(white,'#6b859c'));
+      rect(x-r+4,y+2,r,1,white);
     });
-    if(night) for(let i=0;i<140;i++) rect(random(W),random(96),1,1,pick(['#578cb0','#9cb8d1','#f5e1bc']));
     ridge([[0,94],[113,118],[193,109],[241,77],[257,89],[270,83],[301,106],[318,92],[342,106],[380,83],[440,96]],
-      tone('#c1e9e9','#384964'),tone('#a8dcdf','#343c56'),tone('#def9f8','#ccdfe5'));
+      '#c1e9e9','#a8dcdf','#def9f8');
     ridge([[143,126],[198,96],[209,101],[232,88],[250,99],[266,95],[320,124],[353,101],[364,104],[402,69],[419,83],[437,74],[442,77]],
-      tone('#a1dbdc','#2c4962'),tone('#84cad2','#223953'),tone('#d1f6fb','#94baca'));
+      '#a1dbdc','#84cad2','#d1f6fb');
     ridge([[0,100],[102,129],[190,120],[230,102],[237,106],[244,101],[280,118],[298,111],[318,124],[374,108],[382,94],[390,99],[440,82]],
-      tone('#87ceca','#24405b'),tone('#65b7bb','#18364b'));
-    forest(0,W,129,f=>5+sin(f*27)*3,tone('#66b9ad','#19344b'));
-    forest(0,276,131,f=>15*(1-f)+3*sin(f*16),tone('#4ba496','#142d40'));
-    forest(350,W,131,f=>16*f+3*sin(f*7),tone('#38988e','#102e40'),tone('#53ad96','#193e4e'));
-    forest(375,W,133,f=>18*f,tone('#217a76','#0e2336'),tone('#3a9a82','#13394b'));
-    pine(435,132,67,tone('#155859','#0b1d30'),tone('#237976','#123346'));
-    pine(425,133,48,tone('#166365','#08182a'),tone('#268478','#0e2939'));
-    pine(414,133,32,tone('#18716a','#0d2636'),tone('#288976','#103343'));
-    forest(0,70,133,f=>23*(1-f),tone('#247e75','#102b3c'));
-    for (const [x,h] of [[4,53],[13,38],[22,31],[34,21]]) pine(x,133,h,tone('#206462','#08182a'),tone('#288577','#103444'));
-    rect(0,132,W,2,tone("#78c9ba","#205773"));
-    gradient(water+4,H-water-4,...tone(['#a0e8db','#50c5c2','#c9f9e8'],['#34687a','#164458','#172f3f']));
+      '#87ceca','#65b7bb');
+    forest(0,W,129,f=>5+sin(f*27)*3,'#66b9ad');
+    forest(0,276,131,f=>15*(1-f)+3*sin(f*16),'#4ba496');
+    forest(350,W,131,f=>16*f+3*sin(f*7),'#38988e','#53ad96');
+    forest(375,W,133,f=>18*f,'#217a76','#3a9a82');
+    pine(435,132,67,'#155859','#237976');
+    pine(425,133,48,'#166365','#268478');
+    pine(414,133,32,'#18716a','#288976');
+    forest(0,70,133,f=>23*(1-f),'#247e75');
+    for (const [x,h] of [[4,53],[13,38],[22,31],[34,21]]) pine(x,133,h,'#206462','#288577');
+    rect(0,132,W,2,"#78c9ba");
+    gradient(water+4,H-water-4,'#a0e8db','#50c5c2','#c9f9e8');
     c.globalAlpha=.22;
     for(let i=0;i<31;i++) c.drawImage(c.canvas,0,133-i,W,1,round(sin(i)*3),134+i,W,1);
     for(let i=0;i<520;i++){
       c.globalAlpha=random(.58);
-      rect(random(W),134+random(63),random(12)+1,1,pick(tone([white,'#ceffff','#03a9b0','#258e9d'],['#afddd8','#0c2036','#18416c'])));
+      rect(random(W),134+random(63),random(12)+1,1,pick([white,'#ceffff','#03a9b0','#258e9d']));
     }
     for(let i=0;i<72;i++){
       c.globalAlpha=random(.72);
-      rect(339+random(23),134+random(36),random(10)+1,1,tone('#fffac6','#fac88e'));
+      rect(339+random(23),134+random(36),random(10)+1,1,'#fffac6');
     }
     c.globalAlpha=1;
     c=bank;
@@ -282,7 +279,7 @@
   function paint(t) {
     c=screen;
     c.drawImage(backdrop.canvas,0,0);
-    const light=tone('#418a8d','#bed1d1');
+    const light='#418a8d';
     for(const [x,y,s] of [[224,53,3],[236,47,4],[252,56,2],[378,67,3],[386,65,2]]){
       const offset=round(4*sin(.32*t+x));
       for(const d of [-1,1]){
@@ -294,7 +291,7 @@
     for(let i=0; i<70;i++){
       const x=(i*127)%W, y=135+i*31%49;
       c.globalAlpha=.5+.4*sin(i+2*t);
-      rect(x+6*sin(i+t),y,i%8+3,1,tone(white,'#8dc6df'));
+      rect(x+6*sin(i+t),y,i%8+3,1,white);
     }
     c.globalAlpha=1;
     fishing(t);
@@ -316,17 +313,11 @@
   }
   function update() {
     cancelAnimationFrame(raf);
-    const dark=document.documentElement.dataset.theme==='dark';
-    if(night!==dark) {
-      night=dark;
-      landscape();
-      paint(0);
-    }
     if(!reduce.matches && visible && !document.hidden) raf=requestAnimationFrame(frame);
   }
-  update();
+  landscape();
+  paint(0);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; update();}).observe(view);
-  new MutationObserver(update).observe(document.documentElement,{attributes:true, attributeFilter:['data-theme']});
   reduce.addEventListener('change',update);
   document.addEventListener('visibilitychange',update);
 })();
