@@ -33,14 +33,48 @@
     },
     {
       title: 'MasterPay',
-      category: 'Платёжная веб-платформа · 400 $ · 4 дня',
+      category: 'Платёжная веб-платформа · 770 $ · 30 дней',
+      showFullSize: true,
+      groups: [
+        { index: 0, label: 'Платежи' },
+        { index: 6, label: 'Управление' },
+        { index: 12, label: 'Кабинеты' },
+      ],
       media: [
         'public/client-cases/masterpay-dashboard.webp',
         'public/client-cases/masterpay-payin.webp',
+        'public/client-cases/masterpay-create.webp',
         'public/client-cases/masterpay-payout.webp',
-        'public/client-cases/masterpay-finance.webp',
+        'public/client-cases/masterpay-detail.webp',
         'public/client-cases/masterpay-disputes.webp',
+        'public/client-cases/masterpay-finance.webp',
+        'public/client-cases/masterpay-stats.webp',
+        'public/client-cases/masterpay-requisites.webp',
+        'public/client-cases/masterpay-team.webp',
         'public/client-cases/masterpay-merchants.webp',
+        'public/client-cases/masterpay-activity.webp',
+        'public/client-cases/masterpay-merchant-dashboard.webp',
+        'public/client-cases/masterpay-merchant-integration.webp',
+        'public/client-cases/masterpay-mobile-dashboard.webp',
+        'public/client-cases/masterpay-mobile-payout.webp',
+      ],
+      captions: [
+        'Оборот и конверсия',
+        'Входящие платежи',
+        'Новая заявка',
+        'Очередь выплат',
+        'Детали выплаты',
+        'Арбитраж',
+        'Баланс и резервы',
+        'Статистика трейдеров',
+        'Реквизиты и лимиты',
+        'Команды и роли',
+        'Тарифы мерчантов',
+        'Журнал действий',
+        'Кабинет мерчанта',
+        'Методы API',
+        'Обзор трейдера',
+        'Выплаты на телефоне',
       ],
     },
     {
@@ -595,7 +629,7 @@
             <button class="project-viewer-close" type="button" aria-label="Закрыть проект" autofocus>×</button>
           </div>
         </header>
-        <div class="project-viewer-groups" role="group" aria-label="Устройства" hidden></div>
+        <div class="project-viewer-groups" role="group" aria-label="Разделы галереи" hidden></div>
         <div class="project-viewer-gallery" role="region" aria-label="Галерея проекта" aria-roledescription="карусель">
           <div class="project-viewer-stage"></div>
           <div class="project-viewer-navigation">
@@ -672,9 +706,9 @@
           slide.replaceChildren();
         }
       });
-      const position = `${activeIndex + 1} / ${total}`;
+      const position = `${activeIndex + 1}\u00a0/\u00a0${total}`;
       const caption = currentItem.captions?.[activeIndex];
-      counter.textContent = caption ? `${caption} · ${position}` : position;
+      counter.textContent = caption ? `${caption}\u00a0·\u00a0${position}` : position;
       range.value = activeIndex + 1;
       range.setAttribute('aria-valuetext', `${activeIndex + 1} из ${total}`);
       arrows[0].disabled = activeIndex === 0;
