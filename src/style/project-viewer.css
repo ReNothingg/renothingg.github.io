@@ -42,6 +42,18 @@
   font-size: 12px;
 }
 
+.project-viewer-description {
+  max-width: 80ch;
+  margin: 8px 0 0;
+  color: var(--on-dark-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.project-viewer-window:has(.project-viewer-description:not([hidden])) .project-viewer-stage {
+  height: clamp(270px, 53dvh, 590px);
+}
+
 .project-viewer-header h2 {
   margin: 0;
   color: var(--on-dark);
@@ -255,6 +267,30 @@
   .project-viewer-header {
     gap: 12px;
     padding: 20px;
+  }
+
+  .project-viewer-header:has(.project-viewer-description:not([hidden])) {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    position: relative;
+  }
+
+  .project-viewer-header:has(.project-viewer-description:not([hidden])) .project-viewer-header-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+  }
+
+  .project-viewer-header:has(.project-viewer-description:not([hidden])) .project-viewer-category {
+    margin-right: 36px;
+  }
+
+  .project-viewer-header:has(.project-viewer-description:not([hidden])) [data-full-size] {
+    display: none;
+  }
+
+  .project-viewer-window:has(.project-viewer-description:not([hidden])) .project-viewer-stage {
+    height: clamp(220px, 46dvh, 390px);
   }
 
   .project-viewer-slide {

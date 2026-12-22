@@ -14,6 +14,28 @@
 
   const portfolioItems = [
     {
+      title: 'KassaParser',
+      slug: 'kassaparser',
+      category: 'Telegram-бот · 10 000 ₽ · 2 дня',
+      description: 'Оператор пишет «сбп 7500» в рабочей группе и получает реквизиты со сроком оплаты. Даже если суммы совпадают, бот находит нужную заявку по ID или ответу на карточку, передаёт чек и сообщает результат. В балансе оператора видны успешные оплаты и заявки на вывод.',
+      fit: 'contain',
+      showFullSize: true,
+      media: [
+        'public/client-cases/kassaparser-order.webp',
+        'public/client-cases/kassaparser-start.webp',
+        'public/client-cases/kassaparser-active.webp',
+        'public/client-cases/kassaparser-receipt.webp',
+        'public/client-cases/kassaparser-balance.webp',
+      ],
+      captions: [
+        'Реквизиты для оплаты по СБП',
+        'Команды оператора',
+        'Выбор активной заявки',
+        'Привязка PDF-чека',
+        'Баланс и вывод средств',
+      ],
+    },
+    {
       title: 'ClipFlow',
       category: 'Telegram-бот для нарезки видео · 100 $ · 8d',
       media: [
@@ -622,7 +644,9 @@
       <div class="project-viewer-window">
         <header class="project-viewer-header">
           <div>
+            <p class="project-viewer-category" hidden></p>
             <h2 id="project-viewer-title"></h2>
+            <p class="project-viewer-description" hidden></p>
           </div>
           <div class="project-viewer-header-actions">
             <a class="project-viewer-website" data-full-size target="_blank" rel="noopener noreferrer" hidden>Полный размер ↗</a>
@@ -814,6 +838,11 @@
       lastWheelEvent = 0;
       wheelDistance = 0;
       dialog.querySelector('#project-viewer-title').textContent = item.title;
+      const category = dialog.querySelector('.project-viewer-category');
+      const description = dialog.querySelector('.project-viewer-description');
+      category.textContent = item.description ? item.category : '';
+      description.textContent = item.description || '';
+      category.hidden = description.hidden = !item.description;
       footer.hidden = !item.href;
       if (item.href) website.href = item.href;
       website.textContent = item.linkLabel || 'Перейти к проекту ↗';
@@ -851,6 +880,7 @@
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'client-case-card';
+    if (item.slug) card.id = item.slug;
     card.setAttribute('aria-haspopup', 'dialog');
     card.setAttribute('aria-label', `Открыть проект: ${item.title}`);
 
@@ -924,6 +954,8 @@
 
     const cards = portfolioItems.slice(0, 6).map((item) => createPortfolioCard(item, openProject));
     grid.replaceChildren(...cards);
+    const linkedIndex = cards.findIndex((card) => card.id && location.hash === '#' + card.id);
+    if (linkedIndex >= 0) openProject(portfolioItems[linkedIndex], cards[linkedIndex]);
 
     const getCollapsedHeight = () => {
       const lastVisibleCard = cards[Math.min(5, cards.length - 1)];
