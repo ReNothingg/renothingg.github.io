@@ -12,81 +12,94 @@
     linkLabel: 'Открыть бота в Telegram ↗',
   };
 
+  const masterPaySections = [
+    ['Обзор', [
+      ['web-month', 'Оборот за месяц · зимняя тема'],
+      ['web-analytics', 'Конверсия и статистика трейдеров'],
+      ['web-alerts', 'Уведомления в кабинете'],
+      ['web-settings-full', 'Telegram и безопасность'],
+    ]],
+    ['Бот', [
+      ['bot-menu', 'Меню администратора · Telegram'],
+      ['bot-profile', 'Профиль @mastermindpaybot'],
+      ['bot-confirm', 'Подтверждённый запрос на вход'],
+    ]],
+    ['Mini App', [
+      ['tg-mini', 'Сводка администратора'],
+      ['tg-payout', 'Проверка выплат и PDF-чеков'],
+      ['tg-new-out', 'Новая выплата'],
+      ['tg-filters', 'История входящих платежей'],
+      ['tg-payin-filter', 'Фильтры по банку, мерчанту и датам'],
+      ['tg-stats', 'Отчёт за неделю'],
+      ['tg-topups', 'Проверка пополнений и доливов'],
+      ['tg-disputes', 'Открытые и решённые споры'],
+      ['tg-settings', 'Двухфакторная защита и автовход'],
+      ['tg-callback', 'Доставка событий мерчанту'],
+      ['tg-more', 'Разделы кабинета в Telegram'],
+    ]],
+    ['Платежи', [
+      ['web-payin-full', 'Очередь входящих платежей'],
+      ['web-payin-filter', 'Поиск и фильтры PayIn'],
+      ['web-create', 'Создание PayIn'],
+      ['web-create-out', 'Выплата на карту, телефон или счёт'],
+      ['desk-payout-filter', 'Карточки PayOut на проверке'],
+      ['web-disputes-full', 'Арбитражи · поиск по заявке'],
+    ]],
+    ['Управление', [
+      ['desk-merchant', 'Подключение мерчанта и тарифы'],
+      ['web-team-full', 'Роли и статус сотрудников'],
+      ['desk-team', 'Создание команды и выбор руководителя'],
+      ['desk-member-final', 'Настройки участника команды'],
+      ['web-req-full', 'Лимиты и доступность реквизитов'],
+      ['desk-req', 'Банк, лимиты и таймер приёма'],
+      ['web-finance-full', 'Рабочий баланс, резерв и выводы'],
+      ['web-journal-full', 'Журнал действий'],
+    ]],
+    ['Интеграции', [
+      ['web-connect-full', 'Подключение и методы API'],
+      ['web-inx', 'Интеграция inXpay'],
+      ['web-callbacks', 'Журнал доставки callback'],
+    ]],
+    ['Сайт', [
+      ['public-login', 'Вход по паролю'],
+      ['public-token', 'Вход по токену'],
+      ['public-payin', 'Приём платежей'],
+      ['public-payout', 'Выплаты по СБП, на карты и счета'],
+      ['public-traders', 'Условия работы для трейдеров'],
+    ]],
+    ['API', [
+      ['public-docs', 'Merchant API · начало работы'],
+      ['public-in-api', 'Создание входящего платежа'],
+      ['public-outapi3', 'Запрос выплаты и повторная отправка'],
+      ['public-receipts', 'Загрузка чека к платежу'],
+      ['public-stat3', 'Статусы платежей'],
+      ['public-callback', 'События и проверка подписи'],
+      ['public-err3', 'Ошибки и API для доливщика'],
+    ]],
+    ['Видео', [
+      ['movie', 'Обзор Mini App · демоданные · 1:15'],
+    ]],
+  ];
+  const masterPaySlides = masterPaySections.flatMap(([, slides]) => slides);
+  const masterPay = {
+    title: 'MasterMindPay',
+    slug: 'masterpay',
+    category: 'Платёжная платформа · 1 160 $ · 37 дней',
+    description: 'Веб-кабинет, Telegram-бот, Mini App и API. На снимках скрыты личные данные и суммы операций.',
+    showFullSize: true,
+    videoPoster: 'public/client-cases/masterpay-telegram.webp',
+    groups: masterPaySections.map(([label, slides]) => ({
+      label,
+      index: masterPaySlides.indexOf(slides[0]),
+    })),
+    media: masterPaySlides.map(([file]) => file === 'movie'
+      ? 'public/client-cases/masterpay-mini.mp4'
+      : `public/client-cases/mastermindpay/${file}.webp`),
+    captions: masterPaySlides.map(([, caption]) => caption),
+  };
+
   const portfolioItems = [
-    {
-      title: 'MasterMindPay',
-      slug: 'masterpay',
-      category: 'Платёжная платформа · 1 160 $ · 37 дней',
-      description: 'Трейдер берёт выплату в Mini App. Бот присылает в Telegram чек и новый баланс.',
-      cover: 'public/client-cases/masterpay-telegram.webp',
-      showFullSize: true,
-      groups: [
-        { index: 0, label: 'Видео' },
-        { index: 1, label: 'Бот' },
-        { index: 4, label: 'Mini App' },
-        { index: 11, label: 'Платежи' },
-        { index: 17, label: 'Управление' },
-        { index: 23, label: 'Кабинеты' },
-      ],
-      media: [
-        'public/client-cases/masterpay-mini.mp4',
-        'public/client-cases/masterpay-bot-home.webp',
-        'public/client-cases/masterpay-bot-notice.webp',
-        'public/client-cases/masterpay-bot-balance.webp',
-        'public/client-cases/masterpay-trader-home.webp',
-        'public/client-cases/masterpay-trader-topups.webp',
-        'public/client-cases/masterpay-trader-finance.webp',
-        'public/client-cases/masterpay-trader-disputes.webp',
-        'public/client-cases/masterpay-trader-stats.webp',
-        'public/client-cases/masterpay-admin-home.webp',
-        'public/client-cases/masterpay-admin-payout.webp',
-        'public/client-cases/masterpay-dashboard.webp',
-        'public/client-cases/masterpay-payin.webp',
-        'public/client-cases/masterpay-create.webp',
-        'public/client-cases/masterpay-payout.webp',
-        'public/client-cases/masterpay-detail.webp',
-        'public/client-cases/masterpay-disputes.webp',
-        'public/client-cases/masterpay-finance.webp',
-        'public/client-cases/masterpay-stats.webp',
-        'public/client-cases/masterpay-requisites.webp',
-        'public/client-cases/masterpay-team.webp',
-        'public/client-cases/masterpay-merchants.webp',
-        'public/client-cases/masterpay-activity.webp',
-        'public/client-cases/masterpay-merchant-dashboard.webp',
-        'public/client-cases/masterpay-merchant-integration.webp',
-        'public/client-cases/masterpay-mobile-dashboard.webp',
-        'public/client-cases/masterpay-mobile-payout.webp',
-      ],
-      captions: [
-        'Обзор · 1:15',
-        'Меню бота · демо',
-        'Начисление за выплату · демо',
-        'Баланс и резерв · демо',
-        'Кабинет трейдера',
-        'Долив через СБП',
-        'История операций',
-        'Открытые споры',
-        'Статистика выплат',
-        'Сводка администратора',
-        'Выплаты на проверке',
-        'Оборот и конверсия',
-        'Входящие платежи',
-        'Новая заявка',
-        'Очередь выплат',
-        'Детали выплаты',
-        'Арбитраж',
-        'Баланс и резервы',
-        'Статистика трейдеров',
-        'Реквизиты и лимиты',
-        'Команды и роли',
-        'Тарифы мерчантов',
-        'Журнал действий',
-        'Кабинет мерчанта',
-        'Методы API',
-        'Обзор трейдера',
-        'Выплаты на телефоне',
-      ],
-    },
+    masterPay,
     {
       title: 'KassaParser',
       slug: 'kassaparser',
@@ -674,7 +687,10 @@
         <header class="project-viewer-header">
           <div>
             <p class="project-viewer-category" hidden></p>
-            <h2 id="project-viewer-title"></h2>
+            <div class="project-viewer-title-row">
+              <h2 id="project-viewer-title"></h2>
+              <button type="button" class="project-viewer-browse" aria-controls="project-sheet" aria-expanded="false" hidden></button>
+            </div>
             <p class="project-viewer-description" hidden></p>
           </div>
           <div class="project-viewer-header-actions">
@@ -692,6 +708,7 @@
           </div>
           <input class="project-viewer-range" type="range" min="1" step="1" aria-label="Номер слайда">
         </div>
+        <div class="project-sheet" id="project-sheet" hidden></div>
         <footer class="project-viewer-footer" hidden>
           <a class="project-viewer-website" target="_blank" rel="noopener noreferrer">Перейти к проекту ↗</a>
         </footer>
@@ -700,6 +717,8 @@
 
     const stage = dialog.querySelector('.project-viewer-stage');
     const gallery = dialog.querySelector('.project-viewer-gallery');
+    const browse = dialog.querySelector('.project-viewer-browse');
+    const sheet = dialog.querySelector('.project-sheet');
     const groupList = dialog.querySelector('.project-viewer-groups');
     const counter = dialog.querySelector('.project-viewer-counter');
     const range = dialog.querySelector('.project-viewer-range');
@@ -737,7 +756,7 @@
         if (nearby && !slide.firstChild) {
           const media = createMediaElement(currentItem.media[index], currentItem.title, index + 1, total, {
             caption: currentItem.captions?.[index],
-            poster: index === 0 ? currentItem.cover : undefined,
+            poster: currentItem.videoPoster,
             loading: 'eager',
             priority: active ? 'high' : 'low',
           });
@@ -782,6 +801,44 @@
       render();
     };
 
+    const setOverview = (open) => {
+      if (open) stage.querySelector('video')?.pause();
+      sheet.hidden = !open;
+      gallery.hidden = open;
+      groupList.hidden = open || !groupButtons.length;
+      fullSize.hidden = open || !currentItem.showFullSize;
+      browse.setAttribute('aria-expanded', String(open));
+      browse.textContent = open ? 'К слайду' : `Все ${currentItem.media.length}`;
+      dialog.scrollTop = 0;
+    };
+
+    browse.addEventListener('click', () => {
+      if (!sheet.childElementCount) {
+        currentItem.media.forEach((source, index) => {
+          const group = currentItem.groups.find((entry) => entry.index === index);
+          if (group) {
+            const heading = document.createElement('h3');
+            heading.textContent = group.label;
+            sheet.append(heading);
+          }
+          const button = document.createElement('button');
+          button.type = 'button';
+          const image = new Image();
+          image.alt = '';
+          image.loading = 'lazy';
+          image.src = source.endsWith('.mp4') ? currentItem.videoPoster : source;
+          button.append(image, currentItem.captions[index]);
+          button.addEventListener('click', () => {
+            setOverview(false);
+            select(index);
+            browse.focus({ preventScroll: true });
+          });
+          sheet.append(button);
+        });
+      }
+      setOverview(sheet.hidden);
+    });
+
     arrows.forEach((button) => {
       button.addEventListener('click', () => select(activeIndex + Number(button.dataset.direction)));
     });
@@ -800,7 +857,7 @@
       pointerStart = { x: event.clientX, y: event.clientY, backdrop: event.target === dialog };
     });
     dialog.addEventListener('keydown', (event) => {
-      if (event.target.matches('input, video')) return;
+      if (!sheet.hidden || event.target.matches('input, video')) return;
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
         select(activeIndex + (event.key === 'ArrowLeft' ? -1 : 1));
@@ -853,6 +910,7 @@
       rangeFrame = 0;
       stage.querySelectorAll('video').forEach((video) => video.pause());
       stage.replaceChildren();
+      sheet.replaceChildren();
       slides = [];
       document.documentElement.style.overflow = previousOverflow;
       opener?.focus({ preventScroll: true });
@@ -885,7 +943,9 @@
         return button;
       });
       groupList.replaceChildren(...groupButtons);
-      groupList.hidden = groupButtons.length === 0;
+      dialog.dataset.project = item.slug || '';
+      browse.hidden = item !== masterPay;
+      setOverview(false);
       range.max = item.media.length;
       range.hidden = item.media.length < 2;
       slides = item.media.map((source, index) => {

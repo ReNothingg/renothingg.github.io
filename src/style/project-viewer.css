@@ -364,3 +364,147 @@
     transition: none;
   }
 }
+
+.project-viewer-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.project-viewer-browse:not([hidden]) {
+  padding: 7px 13px;
+  border: 1px solid #ffffff36;
+  border-radius: 30px;
+  background: #ffffff0f;
+  font: 500 13px var(--font-sans);
+  color: var(--on-dark);
+  cursor: pointer;
+}
+
+.project-viewer[data-project="masterpay"] .project-viewer-groups button[aria-pressed="true"],
+.project-viewer-browse:hover,
+.project-viewer-browse[aria-expanded="true"] {
+  background: #c1fa58;
+  border-color: #c1fa58;
+  color: #0c3025;
+}
+
+.project-sheet:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 18px;
+  padding: 0 28px 32px;
+}
+
+.project-sheet h3 {
+  grid-column: 1 / -1;
+  margin: 24px 0 0;
+  color: var(--on-dark);
+  font: 600 21px/1.2 var(--font-sans);
+}
+
+.project-sheet button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--on-dark-soft);
+  text-align: left;
+  font: 500 14px/1.35 var(--font-sans);
+  cursor: pointer;
+}
+
+.project-sheet img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #0b1512;
+}
+
+.project-sheet button:hover img {
+  outline: 2px solid #c1fa58;
+}
+
+.project-viewer[data-project="masterpay"] .project-viewer-gallery {
+  background: radial-gradient(ellipse at 50% 30%, #223e33, #0d1916 66%, #111);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-viewer[data-project="masterpay"] .project-viewer-stage::before,
+  #masterpay .client-case-visual::after {
+    content: "";
+    position: absolute;
+    inset: -180px 0 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 45%, #fff9 1px, transparent 2px),
+      radial-gradient(circle at 66% 19%, #fffa 1.4px, transparent 2.4px),
+      radial-gradient(circle at 31% 83%, #fff6 1.8px, transparent 3px),
+      radial-gradient(circle at 91% 61%, #fff7 0.8px, transparent 1.9px);
+    background-size: 198px 180px;
+    animation: masterpay-snow 10s linear infinite;
+  }
+}
+
+@keyframes masterpay-snow {
+  from { transform: translateY(0); }
+  50% { transform: translate(8px, 90px); }
+  to { transform: translateY(180px); }
+}
+
+@media (max-width: 768px) {
+  .project-sheet:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+    padding: 0 14px 20px;
+  }
+
+  .project-sheet button {
+    font-size: 12px;
+  }
+
+  .project-viewer[data-project="masterpay"] .project-viewer-header {
+    padding: 14px;
+  }
+
+  .project-viewer[data-project="masterpay"] .project-viewer-category {
+    max-width: 185px;
+  }
+
+  .project-viewer[data-project="masterpay"] .project-viewer-title-row {
+    gap: 8px;
+  }
+
+  .project-viewer[data-project="masterpay"] .project-viewer-window .project-viewer-stage {
+    height: clamp(200px, 100dvh - 478px, 460px);
+  }
+
+  .project-viewer[data-project="masterpay"] .project-viewer-groups button {
+    font-size: 12px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) and (max-height: 720px) {
+  .project-viewer[data-project="masterpay"] .project-viewer-window .project-viewer-stage {
+    height: clamp(184px, 100dvh - 394px, 332px);
+  }
+}
+
+@media (min-width: 769px) {
+  .project-viewer[data-project="masterpay"] .project-viewer-window .project-viewer-stage {
+    height: clamp(244px, 100dvh - 352px, 725px);
+  }
+}
+
+.project-viewer[data-project="masterpay"]:has(.project-sheet:not([hidden])) .project-viewer-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-dark);
+}
