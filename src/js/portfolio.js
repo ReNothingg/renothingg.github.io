@@ -14,6 +14,80 @@
 
   const portfolioItems = [
     {
+      title: 'MasterMindPay',
+      slug: 'masterpay',
+      category: 'Платёжная платформа · 1 160 $ · 37 дней',
+      description: 'Трейдер берёт выплату в Mini App. Бот присылает в Telegram чек и новый баланс.',
+      cover: 'public/client-cases/masterpay-telegram.webp',
+      showFullSize: true,
+      groups: [
+        { index: 0, label: 'Видео' },
+        { index: 1, label: 'Бот' },
+        { index: 4, label: 'Mini App' },
+        { index: 11, label: 'Платежи' },
+        { index: 17, label: 'Управление' },
+        { index: 23, label: 'Кабинеты' },
+      ],
+      media: [
+        'public/client-cases/masterpay-mini.mp4',
+        'public/client-cases/masterpay-bot-home.webp',
+        'public/client-cases/masterpay-bot-notice.webp',
+        'public/client-cases/masterpay-bot-balance.webp',
+        'public/client-cases/masterpay-trader-home.webp',
+        'public/client-cases/masterpay-trader-topups.webp',
+        'public/client-cases/masterpay-trader-finance.webp',
+        'public/client-cases/masterpay-trader-disputes.webp',
+        'public/client-cases/masterpay-trader-stats.webp',
+        'public/client-cases/masterpay-admin-home.webp',
+        'public/client-cases/masterpay-admin-payout.webp',
+        'public/client-cases/masterpay-dashboard.webp',
+        'public/client-cases/masterpay-payin.webp',
+        'public/client-cases/masterpay-create.webp',
+        'public/client-cases/masterpay-payout.webp',
+        'public/client-cases/masterpay-detail.webp',
+        'public/client-cases/masterpay-disputes.webp',
+        'public/client-cases/masterpay-finance.webp',
+        'public/client-cases/masterpay-stats.webp',
+        'public/client-cases/masterpay-requisites.webp',
+        'public/client-cases/masterpay-team.webp',
+        'public/client-cases/masterpay-merchants.webp',
+        'public/client-cases/masterpay-activity.webp',
+        'public/client-cases/masterpay-merchant-dashboard.webp',
+        'public/client-cases/masterpay-merchant-integration.webp',
+        'public/client-cases/masterpay-mobile-dashboard.webp',
+        'public/client-cases/masterpay-mobile-payout.webp',
+      ],
+      captions: [
+        'Обзор · 1:15',
+        'Меню бота · демо',
+        'Начисление за выплату · демо',
+        'Баланс и резерв · демо',
+        'Кабинет трейдера',
+        'Долив через СБП',
+        'История операций',
+        'Открытые споры',
+        'Статистика выплат',
+        'Сводка администратора',
+        'Выплаты на проверке',
+        'Оборот и конверсия',
+        'Входящие платежи',
+        'Новая заявка',
+        'Очередь выплат',
+        'Детали выплаты',
+        'Арбитраж',
+        'Баланс и резервы',
+        'Статистика трейдеров',
+        'Реквизиты и лимиты',
+        'Команды и роли',
+        'Тарифы мерчантов',
+        'Журнал действий',
+        'Кабинет мерчанта',
+        'Методы API',
+        'Обзор трейдера',
+        'Выплаты на телефоне',
+      ],
+    },
+    {
       title: 'KassaParser',
       slug: 'kassaparser',
       category: 'Telegram-бот · 10 000 ₽ · 2 дня',
@@ -51,52 +125,6 @@
         'Аккаунты и площадки группы',
         'Канал YouTube',
         'Серия опубликованных Shorts',
-      ],
-    },
-    {
-      title: 'MasterPay',
-      category: 'Платёжная веб-платформа · 770 $ · 30 дней',
-      showFullSize: true,
-      groups: [
-        { index: 0, label: 'Платежи' },
-        { index: 6, label: 'Управление' },
-        { index: 12, label: 'Кабинеты' },
-      ],
-      media: [
-        'public/client-cases/masterpay-dashboard.webp',
-        'public/client-cases/masterpay-payin.webp',
-        'public/client-cases/masterpay-create.webp',
-        'public/client-cases/masterpay-payout.webp',
-        'public/client-cases/masterpay-detail.webp',
-        'public/client-cases/masterpay-disputes.webp',
-        'public/client-cases/masterpay-finance.webp',
-        'public/client-cases/masterpay-stats.webp',
-        'public/client-cases/masterpay-requisites.webp',
-        'public/client-cases/masterpay-team.webp',
-        'public/client-cases/masterpay-merchants.webp',
-        'public/client-cases/masterpay-activity.webp',
-        'public/client-cases/masterpay-merchant-dashboard.webp',
-        'public/client-cases/masterpay-merchant-integration.webp',
-        'public/client-cases/masterpay-mobile-dashboard.webp',
-        'public/client-cases/masterpay-mobile-payout.webp',
-      ],
-      captions: [
-        'Оборот и конверсия',
-        'Входящие платежи',
-        'Новая заявка',
-        'Очередь выплат',
-        'Детали выплаты',
-        'Арбитраж',
-        'Баланс и резервы',
-        'Статистика трейдеров',
-        'Реквизиты и лимиты',
-        'Команды и роли',
-        'Тарифы мерчантов',
-        'Журнал действий',
-        'Кабинет мерчанта',
-        'Методы API',
-        'Обзор трейдера',
-        'Выплаты на телефоне',
       ],
     },
     {
@@ -621,7 +649,8 @@
       const video = document.createElement('video');
       video.controls = true;
       video.playsInline = true;
-      video.preload = 'metadata';
+      video.preload = options.poster ? 'none' : 'metadata';
+      if (options.poster) video.poster = options.poster;
       video.setAttribute('aria-label', `${title}, видео ${position} из ${total}`);
       video.src = source;
       return video;
@@ -649,7 +678,7 @@
             <p class="project-viewer-description" hidden></p>
           </div>
           <div class="project-viewer-header-actions">
-            <a class="project-viewer-website" data-full-size target="_blank" rel="noopener noreferrer" hidden>Полный размер ↗</a>
+            <a class="project-viewer-website" data-full-size target="_blank" rel="noopener noreferrer" hidden aria-label="Полный размер"><span>Полный размер </span>↗</a>
             <button class="project-viewer-close" type="button" aria-label="Закрыть проект" autofocus>×</button>
           </div>
         </header>
@@ -657,11 +686,11 @@
         <div class="project-viewer-gallery" role="region" aria-label="Галерея проекта" aria-roledescription="карусель">
           <div class="project-viewer-stage"></div>
           <div class="project-viewer-navigation">
-            <button class="project-viewer-arrow" type="button" data-direction="-1" aria-label="Предыдущий скриншот">←</button>
+            <button class="project-viewer-arrow" type="button" data-direction="-1" aria-label="Предыдущий слайд">←</button>
             <p class="project-viewer-counter" aria-live="polite" aria-atomic="true"></p>
-            <button class="project-viewer-arrow" type="button" data-direction="1" aria-label="Следующий скриншот">→</button>
+            <button class="project-viewer-arrow" type="button" data-direction="1" aria-label="Следующий слайд">→</button>
           </div>
-          <input class="project-viewer-range" type="range" min="1" step="1" aria-label="Номер скриншота">
+          <input class="project-viewer-range" type="range" min="1" step="1" aria-label="Номер слайда">
         </div>
         <footer class="project-viewer-footer" hidden>
           <a class="project-viewer-website" target="_blank" rel="noopener noreferrer">Перейти к проекту ↗</a>
@@ -708,6 +737,7 @@
         if (nearby && !slide.firstChild) {
           const media = createMediaElement(currentItem.media[index], currentItem.title, index + 1, total, {
             caption: currentItem.captions?.[index],
+            poster: index === 0 ? currentItem.cover : undefined,
             loading: 'eager',
             priority: active ? 'high' : 'low',
           });
@@ -954,6 +984,12 @@
 
     const cards = portfolioItems.slice(0, 6).map((item) => createPortfolioCard(item, openProject));
     grid.replaceChildren(...cards);
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-case-gallery]');
+      if (!trigger) return;
+      const item = portfolioItems.find((project) => project.slug === trigger.dataset.caseGallery);
+      if (item) openProject(item, trigger);
+    });
     const linkedIndex = cards.findIndex((card) => card.id && location.hash === '#' + card.id);
     if (linkedIndex >= 0) openProject(portfolioItems[linkedIndex], cards[linkedIndex]);
 

@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="src/style/support.css?v=20261121-theme">
     <link rel="stylesheet" href="src/style/contact.css?v=20261121-onest">
     <link rel="stylesheet" href="src/style/footer.css?v=20261121-onest">
-    <link rel="stylesheet" href="src/style/project-viewer.css?v=20261222-kassa">
+    <link rel="stylesheet" href="src/style/project-viewer.css?v=20261226-masterpay">
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&amp;family=Onest:wght@400..700&amp;family=Unbounded:wght@900&amp;display=swap" rel="stylesheet">
     
     <title>ReNothingg</title>
@@ -166,17 +166,19 @@
 
                     <article class="order-card" tabindex="0">
                         <div class="order-card-summary">
-                            <h4>MasterPay</h4>
+                            <h4>MasterMindPay</h4>
                             <div class="order-card-preview">
-                                <p>Разработал MasterPay для приёма платежей и обработки выплат. Мерчант создаёт заявку через кабинет или API, а трейдер может взять выплату в работу прямо с телефона. При смене статуса система уведомляет мерчанта.</p>
-                                <p>В карточке заявки видны реквизиты, комиссия, история операций и чеки. Если сумма в чеке не совпадает с заявкой, поддержка открывает спор, обсуждает детали с участниками и фиксирует решение.</p>
-                                <p>Администратор задаёт тарифы мерчантов и лимиты по реквизитам, объединяет трейдеров в команды и настраивает вознаграждение тимлидов. В отчётах можно сравнить оборот и долю успешных операций, а в журнале проверить, как менялся баланс.</p>
+                                <p>Для платёжной платформы MasterPay разработал веб-кабинет, Telegram-бота и Mini App. Мерчант создаёт заявку через API или веб-кабинет. Трейдер открывает её из чата, берёт выплату в работу и прикладывает банковский чек.</p>
+                                <p>Бот показывает, как изменился баланс после операции и сколько денег осталось в резерве. Если перевод нужно разбить на части, трейдер передаёт остаток другому исполнителю и получает PDF-чек в личном чате.</p>
+                                <p>Администратор видит очередь выплат и спорные операции, настраивает тарифы, лимиты и вознаграждения команд. В журнале можно проследить каждое изменение баланса.</p>
+                                <p>Разработка бота и Mini App заняла 7 дней и стоила 390 $. Этот этап входит в общую стоимость проекта.</p>
                             </div>
                         </div>
                         <div class="order-card-details">
+                            <button type="button" class="order-card-more" data-case-gallery="masterpay" aria-haspopup="dialog">Видео и скриншоты</button>
                             <dl class="order-facts">
-                                <div><dt>Стоимость</dt><dd>770 $</dd></div>
-                                <div><dt>Срок</dt><dd>30 дней</dd></div>
+                                <div><dt>Стоимость</dt><dd>1 160 $</dd></div>
+                                <div><dt>Срок</dt><dd>37 дней</dd></div>
                             </dl>
                         </div>
                     </article>
@@ -747,7 +749,7 @@
     </footer>
 
     <script src="src/js/script.js?v=20261121-wide-cases" defer></script>
-    <script src="src/js/portfolio.js?v=20261222-kassa" defer></script>
+    <script src="src/js/portfolio.js?v=20261226-masterpay" defer></script>
     <script type="module" src="src/js/effects.js?v=20261115-melon"></script>
 </body>
 
