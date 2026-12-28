@@ -101,6 +101,26 @@
   const portfolioItems = [
     masterPay,
     {
+      title: 'RusStav',
+      slug: 'russtav',
+      category: 'Telegram + Chrome · 275 $ · 4⭐',
+      description: 'Бот следит за коэффициентами до начала матча и в лайве. В чате можно настроить уведомления и посмотреть историю. Расширение Chrome показывает, где нужен вход, и открывает нужную вкладку. Отбор матчей — [скрыто по требованию заказчика].',
+      fit: 'contain',
+      showFullSize: true,
+      media: [
+        'public/client-cases/russtav-panel.webp',
+        'public/client-cases/russtav-settings.webp',
+        'public/client-cases/russtav-extension.webp',
+        'public/client-cases/russtav-chrome-card.webp',
+      ],
+      captions: [
+        'Панель бота',
+        'Фильтры матчей',
+        'Подключения',
+        'Расширение',
+      ],
+    },
+    {
       title: 'KassaParser',
       slug: 'kassaparser',
       category: 'Telegram-бот · 10 000 ₽ · 2 дня',
